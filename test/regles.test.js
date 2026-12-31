@@ -78,3 +78,13 @@ test('questions fournies : 4 décennies, 8 thèmes, 3 niveaux partout, sans rép
   for(let i=0;i<50;i++){const l=b.proposer('2010',['Sport','Musique'],['Cinéma']);assert.equal(new Set(l).size,3);assert.ok(!l.some(c=>['Sport','Musique','Cinéma'].includes(c)))}const f=b.hasard(2,['Sport']);assert.notEqual(f.cat,'Sport')});
 test('perso.json : sans décennie, ses questions sont proposées partout',()=>{const d=mkdtempSync(join(tmpdir(),'gm-'));writeFileSync(join(d,'p.json'),JSON.stringify({categorie:'Entre nous',questions:[{question:'Qui ?',reponses:['a','b','c','d'],bonne:1}]}));writeFileSync(join(d,'x.json'),JSON.stringify({decennie:'1990',questions:[{theme:'T',question:'?',reponses:['a','b','c','d'],bonne:1}]}));const r=charger(d);assert.equal(r.erreurs.length,1);const b=new Bank(r.bank);for(const x of['90','2020'])assert.equal(b.pick(x,'Entre nous',1).question,'Qui ?')});
 test('défis fournis : valides et solutions justes',()=>{const d=chargerDefis(join(RACINE,'defis'));assert.deepEqual(d.erreurs,[]);for(let i=0;i<40;i++){const r=d.relier(),o=d.paires.find(x=>x.titre===r.titre);r.gauche.forEach((g,k)=>assert.equal(r.droite[r.sol[k]],o.paires.find(p=>p[0]===g)[1]));const t=d.trier(),u=d.tris.find(x=>x.titre===t.titre);assert.equal(t.elements.length,12);t.elements.forEach((e,k)=>assert.ok([u.gauche,u.droite][t.sol[k]].includes(e)))}});
+
+test('même durée sur téléphone, même bonus malgré 300 ms de réseau',()=>{
+  const {g,av,j,start,jusqua}=partie(3,SANS);
+  start();jusqua('question');av(2000);
+  g.answer(j[0].id,2,g.n,2000);
+  av(300);g.answer(j[1].id,2,g.n,2000);
+  assert.equal(j[1].gain,j[0].gain);
+  av(g.d-2300+300);g.answer(j[2].id,2,g.n,g.d-20);
+  assert.equal(j[2].choice,2);
+});
