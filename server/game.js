@@ -4,7 +4,7 @@ import {relever, decerner} from './prix.js';
 export const CHARS=['pistache','zinzin','comete','dusty','rita','palourde','boulon','marcel'];
 export const POUVOIRS=['gel','gluant','lettres','bombes','grignoteurs','cadenas'];
 export const DUREES={intro:4000,vote:12000,constat:5000,constatCourt:2500,porte:5400,egalite:1800,pouvoir:14000,attaque:1600,parAttaque:1000,lecture:2500,question:20000,resultat:7000,
-  defiintro:6000,defi:45000,defiresultat:8000,finaleintro:7500,fquestion:10000,fresultat:4800,podium:15000};
+  classement:15000,defiintro:6000,defi:45000,defiresultat:8000,finaleintro:7500,fquestion:10000,fresultat:4800,podium:15000};
 export const DECENNIES=['90','2000','2010','2020'];
 export const FORMATS={courte:{manches:2,questions:3,defis:1},complete:{manches:3,questions:3,defis:2}};
 export const REGLAGES={format:'complete',pouvoirs:'tous',defis:true,niveau:'normal',turbo:true,sans:[],volume:3};
@@ -107,9 +107,10 @@ export class Game{
     case'defi':for(const p of this.list()){p.gain=p.defi?.pts??0;p.score+=p.gain}return this.to('defiresultat');
     case'defiresultat':return this.finManche();
     case'finaleintro':return this.questionFinale();
+    case'classement':return this.manche<this.format.manches?this.ouvrirManche():this.ouvrirFinale();
     case'podium':return this.to('fin')}}
   duree(d){this.d=d;this.fin=this.now()+d;this.onChange()}
-  finManche(){this.defi=null;this.manche<this.format.manches?this.ouvrirManche():this.ouvrirFinale()}
+  finManche(){this.defi=null;this.to('classement')}
   neuf(){this.n++;this.attaques=[];for(const p of this.list())Object.assign(p,VIDE())}
   // Chaque manche commence par le choix d’une décennie
   ouvrirManche(){this.historique=[];this.prix=null;this.neuf();this.manche++;this.num=0;this.q=null;this.dec=null;this.joues=[];this.coupDePouce();this.v={type:'decennie',cats:[...DECENNIES],gagnant:null,egalite:null,impose:null};this.to('vote')}
@@ -166,7 +167,7 @@ export class Game{
 
   // ─── Ce que voient la télé et les téléphones ───
   // La bonne réponse, les votes et les solutions ne sortent d'ici qu'au bon moment.
-  question(){if(!this.n||['lobby','intro','podium','fin','defiintro','defi','defiresultat','finaleintro'].includes(this.phase))return null;const F=this.format,secret=['vote','constat','porte','pouvoir','attaque'].includes(this.phase);
+  question(){if(!this.n||['lobby','intro','classement','podium','fin','defiintro','defi','defiresultat','finaleintro'].includes(this.phase))return null;const F=this.format,secret=['vote','constat','porte','pouvoir','attaque'].includes(this.phase);
     const q={n:this.n,manche:this.manche,manches:F.manches,num:this.num,total:F.questions,finale:this.finale,fi:this.fi,dec:this.finale?this.q?.dec:this.dec,cat:['vote','constat'].includes(this.phase)?null:this.q?.cat??null,niveau:this.q?.niveau??null};
     if(!secret)q.texte=this.q.question;if(['question','resultat'].includes(this.phase))q.reponses=this.q.reponses;if(this.phase==='resultat')q.ok=this.q.ok;return q}
   vueDefi(){const d=this.defi;if(!d)return null;const{sol,...v}=d;return{...v,n:this.n,...(this.phase==='defiresultat'&&{sol})}}
@@ -174,7 +175,7 @@ export class Game{
     v:['vote','constat','porte'].includes(this.phase)?this.v:null}}
   montreGains(){return['resultat','defiresultat'].includes(this.phase)}
   tvView(){const b=this.base();if(b.q&&this.phase==='question')delete b.q.reponses; // la télé ne montre pas les réponses pendant qu’on joue
-    return{t:'tv',...b,prix:this.phase==='defiresultat'||(this.phase==='resultat'&&!this.finale&&!(this.regl.defis&&this.manche<=this.format.defis))?this.prix:null,attaques:this.attaques,vainqueur:['podium','fin'].includes(this.phase)?this.vainqueur:null,
+    return{t:'tv',...b,manche:this.manche,prix:this.phase==='defiresultat'||(this.phase==='resultat'&&!this.finale&&!(this.regl.defis&&this.manche<=this.format.defis))?this.prix:null,attaques:this.attaques,vainqueur:['podium','fin'].includes(this.phase)?this.vainqueur:null,
     players:this.list().map(p=>({id:p.id,name:p.name,char:p.char,score:p.score,online:p.online,photoV:p.photoV,host:p.id===this.hostId,bot:!!p.bot,pret:this.pret(p),rank:this.rank(p),marche:p.marche,effets:p.effets,
       turbo:this.finale?this.phase==='resultat'?p.elan:this.enElan(p):p.turbo,vote:['constat','porte'].includes(this.phase)?p.vote:null,...(this.phase==='defi'&&p.defi&&{bons:p.defi.bons,coups:p.defi.coups}),...(this.montreGains()&&{choice:p.choice,gain:p.gain,ok:p.ok,avance:p.avance})}))}}
   phoneView(p){const cache=this.phase==='podium',v={t:'phone',...this.base(),taken:this.list().map(x=>x.char),complet:this.players.size>=MAX};
