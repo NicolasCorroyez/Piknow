@@ -290,7 +290,7 @@
       "theme": "Séries et télé",
       "decennie": "90",
       "niveau": 1,
-      "question": "Quelle série de 1996 suit une adolescente devenue apprentie sorcière ?",
+      "question": "Quelle série de 1996 suit une adolescente qui découvre qu'elle est sorcière ?",
       "reponses": [
         "Sabrina, l'apprentie sorcière",
         "Charmed",
@@ -303,7 +303,7 @@
       "theme": "Séries et télé",
       "decennie": "90",
       "niveau": 1,
-      "question": "Quelle série policière française met en scène un commissaire incarné par Yves Rénier ?",
+      "question": "Quelle série policière française a pour héros un policier joué par Yves Rénier ?",
       "reponses": [
         "Le Commissaire Moulin",
         "Navarro",
@@ -394,7 +394,7 @@
       "theme": "Séries et télé",
       "decennie": "90",
       "niveau": 3,
-      "question": "Quelle sitcom des années 90 se déroulait dans un bar de Boston ?",
+      "question": "Quelle sitcom, diffusée jusqu'en 1993, se déroulait dans un bar de Boston ?",
       "reponses": [
         "Cheers",
         "Le Prince de Bel-Air",
@@ -771,7 +771,7 @@
       "theme": "Jeux vidéo",
       "decennie": "90",
       "niveau": 1,
-      "question": "Quelle console Nintendo de 1996 a popularisé la 3D dans le salon ?",
+      "question": "Quelle console de 1996 a popularisé la 3D dans le salon ?",
       "reponses": [
         "La Nintendo 64",
         "La Super Nintendo",
@@ -810,7 +810,7 @@
       "theme": "Jeux vidéo",
       "decennie": "90",
       "niveau": 2,
-      "question": "Quel jeu de combat de 1993 sur Mega Drive a provoqué la création du premier logo de contrôle parental ?",
+      "question": "Quel jeu de combat de 1993 sur Mega Drive a poussé les États-Unis à classer les jeux vidéo ?",
       "reponses": [
         "Mortal Kombat",
         "Street Fighter II",
@@ -943,9 +943,9 @@
       "question": "Quel Brésilien a été élu meilleur joueur de la Coupe du monde 1998 ?",
       "reponses": [
         "Ronaldo",
-        "Romário",
         "Rivaldo",
-        "Ronaldinho"
+        "Kaká",
+        "Roberto Carlos"
       ],
       "bonne": 0
     },
@@ -1083,7 +1083,7 @@
       "theme": "Sport",
       "decennie": "90",
       "niveau": 2,
-      "question": "Quelle équipe a gagné la Coupe du monde de rugby 1995 en Afrique du Sud ?",
+      "question": "Quelle équipe a gagné la Coupe du monde de rugby 1995 ?",
       "reponses": [
         "L'Afrique du Sud",
         "La Nouvelle-Zélande",
@@ -1278,7 +1278,7 @@
       "theme": "Internet et tech",
       "decennie": "90",
       "niveau": 2,
-      "question": "Quelle messagerie gratuite Microsoft a-t-elle lancée en 1996 ?",
+      "question": "Quelle messagerie gratuite Microsoft a-t-elle rachetée en 1997 ?",
       "reponses": [
         "Hotmail",
         "Gmail",
@@ -1421,7 +1421,7 @@
       "theme": "Enfance",
       "decennie": "90",
       "niveau": 1,
-      "question": "Quel dessin animé japonais suit des chevaliers qui protègent Athéna ?",
+      "question": "Quel dessin animé japonais suit des guerriers en armure qui protègent la déesse Athéna ?",
       "reponses": [
         "Les Chevaliers du zodiaque",
         "Dragon Ball Z",
@@ -1434,12 +1434,12 @@
       "theme": "Enfance",
       "decennie": "90",
       "niveau": 1,
-      "question": "Quel jeu de cour consiste à lancer des billes dans un cercle ?",
+      "question": "Quel jeu de cour se joue avec de petites boules de verre visant un cercle tracé au sol ?",
       "reponses": [
         "Les billes",
         "Les osselets",
         "La marelle",
-        "Le élastique"
+        "L'élastique"
       ],
       "bonne": 0
     },
@@ -1460,7 +1460,7 @@
       "theme": "Enfance",
       "decennie": "90",
       "niveau": 1,
-      "question": "Quelle série animée met en scène quatre tortues justicières ?",
+      "question": "Quelle série animée met en scène quatre reptiles mutants justiciers à New York ?",
       "reponses": [
         "Les Tortues Ninja",
         "Les Maîtres de l'univers",
@@ -1486,7 +1486,7 @@
       "theme": "Enfance",
       "decennie": "90",
       "niveau": 2,
-      "question": "Quel dessin animé de 1991 suit des bébés et leur chien Rex ?",
+      "question": "Quel dessin animé de 1991 suit des bébés et leur chien Hubert ?",
       "reponses": [
         "Les Razmoket",
         "Les Castors allumés",
@@ -1499,12 +1499,12 @@
       "theme": "Enfance",
       "decennie": "90",
       "niveau": 2,
-      "question": "Quel jeu de cartes à collectionner a envahi les cours de récré à la fin des années 90 ?",
+      "question": "Quel jeu à collectionner venu du Japon a envahi les cours de récré à la fin des années 90 ?",
       "reponses": [
-        "Les cartes Pokémon",
-        "Les cartes Magic",
-        "Les cartes Yu-Gi-Oh!",
-        "Les cartes Panini"
+        "Les Pokémon",
+        "Les Magic",
+        "Les Yu-Gi-Oh!",
+        "Les Panini"
       ],
       "bonne": 0
     },
@@ -1530,7 +1530,7 @@
         "La Game Boy",
         "La Neo Geo Pocket",
         "La Lynx",
-        "La Game Boy Color"
+        "La Game Gear"
       ],
       "bonne": 0
     },
@@ -1785,7 +1785,7 @@
       "theme": "Tendances",
       "decennie": "90",
       "niveau": 2,
-      "question": "Quelle émission de variétés du samedi soir a réuni des millions de téléspectateurs sur TF1 dans les années 90 ?",
+      "question": "Quelle émission de variétés du samedi soir faisait le plein sur TF1 dans les années 90 ?",
       "reponses": [
         "Sacrée soirée",
         "La Chance aux chansons",
@@ -1824,7 +1824,7 @@
       "theme": "Tendances",
       "decennie": "90",
       "niveau": 3,
-      "question": "Quelle comédie musicale de 1998 a fait triompher « Belle » à Paris ?",
+      "question": "Quelle comédie musicale de 1998 a fait triompher « Belle » en France ?",
       "reponses": [
         "Notre-Dame de Paris",
         "Roméo et Juliette",
@@ -2149,7 +2149,7 @@
       "theme": "Séries et télé",
       "decennie": "2000",
       "niveau": 1,
-      "question": "Quelle série de 2000 suit des experts scientifiques de la police de Las Vegas ?",
+      "question": "Quelle série de 2000 suit des scientifiques de la police de Las Vegas ?",
       "reponses": [
         "Les Experts",
         "NCIS",
@@ -2344,7 +2344,7 @@
       "theme": "Musique",
       "decennie": "2000",
       "niveau": 1,
-      "question": "Quel duo a chanté « Sous le vent » en 2000 ?",
+      "question": "Quel duo a chanté « Sous le vent » en 2001 ?",
       "reponses": [
         "Garou et Céline Dion",
         "Patrick Bruel et Lara Fabian",
@@ -2669,9 +2669,9 @@
       "theme": "Jeux vidéo",
       "decennie": "2000",
       "niveau": 2,
-      "question": "Quel jeu de 2002 sur PS2 propose du skate et du sport extrême ?",
+      "question": "Quel jeu de skate est sorti sur PS2 en 2002 ?",
       "reponses": [
-        "Tony Hawk's Pro Skater",
+        "Tony Hawk's Pro Skater 4",
         "SSX",
         "Dave Mirra Freestyle BMX",
         "Skate"
@@ -2721,7 +2721,7 @@
       "theme": "Jeux vidéo",
       "decennie": "2000",
       "niveau": 2,
-      "question": "Quel jeu de course de 2001 sur PS2 a lancé la série de simulation de Sony ?",
+      "question": "Quel jeu de course de 2001 sur PS2 a marqué la série de simulation de Sony ?",
       "reponses": [
         "Gran Turismo 3",
         "Ridge Racer V",
@@ -2994,7 +2994,7 @@
       "theme": "Sport",
       "decennie": "2000",
       "niveau": 3,
-      "question": "Quel club a gagné la Ligue des champions 2002 au terme d'une finale espagnole ?",
+      "question": "Quel club a gagné la Ligue des champions 2002 face au Bayer Leverkusen ?",
       "reponses": [
         "Le Real Madrid",
         "Le Bayer Leverkusen",
@@ -3241,7 +3241,7 @@
       "theme": "Internet et tech",
       "decennie": "2000",
       "niveau": 3,
-      "question": "Quel portail de France Télécom, lancé en 2000, proposait un moteur de recherche aux internautes français ?",
+      "question": "Quel moteur de recherche français France Télécom a-t-il lancé en 1998 ?",
       "reponses": [
         "Voila",
         "Lycos",
@@ -3293,7 +3293,7 @@
       "theme": "Enfance",
       "decennie": "2000",
       "niveau": 1,
-      "question": "Quel film d'animation de 2005 se déroule à Madagascar avec un lion et un zèbre ?",
+      "question": "Quel film d'animation de 2005 suit un lion, un zèbre et une girafe évadés d'un zoo ?",
       "reponses": [
         "Madagascar",
         "Le Roi lion",
@@ -3306,7 +3306,7 @@
       "theme": "Enfance",
       "decennie": "2000",
       "niveau": 1,
-      "question": "Quel film d'animation de 2008 met en scène un panda devenu guerrier ?",
+      "question": "Quel film d'animation de 2008 suit un serveur de nouilles choisi pour devenir le guerrier dragon ?",
       "reponses": [
         "Kung Fu Panda",
         "Mulan",
@@ -3384,7 +3384,7 @@
       "theme": "Enfance",
       "decennie": "2000",
       "niveau": 2,
-      "question": "Quel film d'animation de 2006 met en scène des animaux de la ferme qui parlent ?",
+      "question": "Quel film d'animation de 2006 suit les animaux d'un ranch qui parlent quand les humains dorment ?",
       "reponses": [
         "La Ferme en folie",
         "Chicken Run",
@@ -3462,11 +3462,11 @@
       "theme": "Enfance",
       "decennie": "2000",
       "niveau": 3,
-      "question": "Quel film d'animation de 2004 met en scène des requins et un poisson-clown ?",
+      "question": "Quel film d'animation de 2004 met en scène des requins et un poisson nettoyeur ?",
       "reponses": [
         "Gang de requins",
         "Le Monde de Nemo",
-        "Shark Tale",
+        "Fourmiz",
         "Les Rois du surf"
       ],
       "bonne": 0
@@ -3592,7 +3592,7 @@
       "theme": "Tendances",
       "decennie": "2000",
       "niveau": 2,
-      "question": "Quel ouragan a dévasté La Nouvelle-Orléans en 2005 ?",
+      "question": "Quelle tempête a dévasté La Nouvelle-Orléans en 2005 ?",
       "reponses": [
         "L'ouragan Katrina",
         "L'ouragan Sandy",
@@ -3631,7 +3631,7 @@
       "theme": "Tendances",
       "decennie": "2000",
       "niveau": 2,
-      "question": "Quelle canicule a provoqué des milliers de morts en France en 2003 ?",
+      "question": "Quel phénomène a provoqué des milliers de morts en France en août 2003 ?",
       "reponses": [
         "La canicule d'août 2003",
         "La canicule de 1976",
@@ -3709,12 +3709,12 @@
       "theme": "Tendances",
       "decennie": "2000",
       "niveau": 3,
-      "question": "Quel sommet du G8 s'est tenu à Évian en 2003 ?",
+      "question": "Dans quelle ville s'est tenu le sommet du G8 de 2003 ?",
       "reponses": [
-        "Le G8 d'Évian",
-        "Le G8 de Gênes",
-        "Le G8 de Gleneagles",
-        "Le G8 de Kananaskis"
+        "Évian",
+        "Gênes",
+        "Gleneagles",
+        "Kananaskis"
       ],
       "bonne": 0
     },
@@ -4008,7 +4008,7 @@
       "theme": "Séries et télé",
       "decennie": "2010",
       "niveau": 1,
-      "question": "Quelle série de 2011 sur HBO suit des familles de La Nouvelle-Orléans après Katrina ?",
+      "question": "Quelle série de 2010 sur HBO suit des familles de La Nouvelle-Orléans après Katrina ?",
       "reponses": [
         "Treme",
         "The Wire",
@@ -4073,7 +4073,7 @@
       "theme": "Séries et télé",
       "decennie": "2010",
       "niveau": 2,
-      "question": "Quelle série de 2012 sur ABC suit une journaliste prête à tout pour un scoop ?",
+      "question": "Quelle série de 2012 sur ABC suit une spécialiste de la communication de crise à Washington ?",
       "reponses": [
         "Scandal",
         "Veep",
@@ -4125,7 +4125,7 @@
       "theme": "Séries et télé",
       "decennie": "2010",
       "niveau": 2,
-      "question": "Quelle série de 2018 sur Netflix suit un libraire obsédé par une cliente ?",
+      "question": "Quelle série de 2018, reprise par Netflix, suit un libraire obsédé par une cliente ?",
       "reponses": [
         "You",
         "Baby",
@@ -4151,7 +4151,7 @@
       "theme": "Séries et télé",
       "decennie": "2010",
       "niveau": 3,
-      "question": "Quelle série de 2012 sur HBO suit des trentenaires new-yorkaises ?",
+      "question": "Quelle série de 2012 sur HBO suit de jeunes New-Yorkaises d'une vingtaine d'années ?",
       "reponses": [
         "Girls",
         "Sex and the City",
@@ -4307,7 +4307,7 @@
       "theme": "Musique",
       "decennie": "2010",
       "niveau": 2,
-      "question": "Quel chanteur belge a sorti « Bella » en 2013 ?",
+      "question": "Quel chanteur a sorti « Bella » en 2013 ?",
       "reponses": [
         "Maître Gims",
         "Stromae",
@@ -4450,7 +4450,7 @@
       "theme": "Jeux vidéo",
       "decennie": "2010",
       "niveau": 1,
-      "question": "Quel jeu de 2011 sur PS3 se déroule dans un monde de dragons et de magie ?",
+      "question": "Quel jeu de 2011 sur PS3 se déroule dans la province de Bordeciel ?",
       "reponses": [
         "Skyrim",
         "Dark Souls",
@@ -4710,7 +4710,7 @@
       "theme": "Sport",
       "decennie": "2010",
       "niveau": 1,
-      "question": "Quel joueur français a été transféré au PSG pour 222 millions d'euros en 2017 ?",
+      "question": "Quel joueur brésilien a été transféré au PSG pour 222 millions d'euros en 2017 ?",
       "reponses": [
         "Neymar",
         "Kylian Mbappé",
@@ -4775,7 +4775,7 @@
       "theme": "Sport",
       "decennie": "2010",
       "niveau": 2,
-      "question": "Quel joueur NBA a gagné quatre titres avec Golden State ?",
+      "question": "Quel meneur a été élu MVP des finales 2022 avec Golden State ?",
       "reponses": [
         "Stephen Curry",
         "LeBron James",
@@ -5191,7 +5191,7 @@
       "theme": "Enfance",
       "decennie": "2010",
       "niveau": 1,
-      "question": "Quel film d'animation de 2012 met en scène un hôtel pour monstres ?",
+      "question": "Quel film d'animation de 2012 met en scène le comte Dracula et sa fille Mavis ?",
       "reponses": [
         "Hôtel Transylvanie",
         "Monstres et Cie",
@@ -5217,7 +5217,7 @@
       "theme": "Enfance",
       "decennie": "2010",
       "niveau": 1,
-      "question": "Quelle série animée de 2012 fait revenir quatre tortues à New York ?",
+      "question": "Quelle série animée de 2012 relance quatre reptiles mutants dans les égouts de New York ?",
       "reponses": [
         "Les Tortues Ninja",
         "Les Power Rangers",
@@ -5334,11 +5334,11 @@
       "theme": "Enfance",
       "decennie": "2010",
       "niveau": 3,
-      "question": "Quel film d'animation de 2014 est un dérivé de « Cars » avec des avions ?",
+      "question": "Quel film d'animation de 2013 est un dérivé de « Cars » dans le ciel ?",
       "reponses": [
         "Les Avions",
         "Cars 2",
-        "Planes: Fire and Rescue",
+        "Cars 3",
         "Turbo"
       ],
       "bonne": 0
@@ -5360,7 +5360,7 @@
       "theme": "Enfance",
       "decennie": "2010",
       "niveau": 3,
-      "question": "Quel film d'animation français de 2011 suit un chat et une voleuse à Paris ?",
+      "question": "Quel film d'animation français de 2010 suit un chat et une voleuse à Paris ?",
       "reponses": [
         "Une vie de chat",
         "Ernest et Célestine",
@@ -5477,7 +5477,7 @@
       "theme": "Tendances",
       "decennie": "2010",
       "niveau": 2,
-      "question": "Quel accessoire de mode se porte autour de la taille depuis 2018 ?",
+      "question": "Quelle sacoche des années 90, revenue à la mode depuis 2018, se porte autour de la taille ?",
       "reponses": [
         "La ceinture banane",
         "Le sac à dos",
@@ -5490,7 +5490,7 @@
       "theme": "Tendances",
       "decennie": "2010",
       "niveau": 2,
-      "question": "Quel attentat a frappé Paris le 13 novembre 2015 ?",
+      "question": "Quel attentat a frappé une salle de concert parisienne le 13 novembre 2015 ?",
       "reponses": [
         "Les attentats du Bataclan",
         "L'attentat de Charlie Hebdo",
@@ -5516,7 +5516,7 @@
       "theme": "Tendances",
       "decennie": "2010",
       "niveau": 2,
-      "question": "Quel attentat a visé la rédaction de Charlie Hebdo en janvier 2015 ?",
+      "question": "Quel attentat a visé une rédaction satirique à Paris en janvier 2015 ?",
       "reponses": [
         "L'attentat de Charlie Hebdo",
         "L'attentat du Bataclan",
@@ -5542,10 +5542,10 @@
       "theme": "Tendances",
       "decennie": "2010",
       "niveau": 2,
-      "question": "Quelle activité de détente a fait fureur chez les adultes en 2015 ?",
+      "question": "Quel loisir d'enfant a fait fureur chez les adultes en 2015 ?",
       "reponses": [
         "Les livres de coloriage",
-        "Les mandalas en tissu",
+        "Les perles à repasser",
         "Les puzzles 3D",
         "La couture"
       ],
@@ -5568,7 +5568,7 @@
       "theme": "Tendances",
       "decennie": "2010",
       "niveau": 3,
-      "question": "Quel séisme a dévasté Haïti en 2010 ?",
+      "question": "Quelle catastrophe a dévasté Haïti en janvier 2010 ?",
       "reponses": [
         "Le séisme du 12 janvier 2010",
         "Le séisme de 2004",
@@ -5607,7 +5607,7 @@
       "theme": "Tendances",
       "decennie": "2010",
       "niveau": 3,
-      "question": "Quelle réforme a provoqué une longue grève en France en 2010 ?",
+      "question": "Quel projet du gouvernement Fillon a provoqué une longue grève en France en 2010 ?",
       "reponses": [
         "La réforme des retraites",
         "La réforme des universités",
@@ -5633,7 +5633,7 @@
       "theme": "Cinéma",
       "decennie": "2020",
       "niveau": 1,
-      "question": "Quel film Pixar de 2020 suit un professeur de musique transformé en âme ?",
+      "question": "Quel film Pixar de 2020 suit un professeur de musique devenu une âme errante ?",
       "reponses": [
         "Soul",
         "Coco",
@@ -5792,7 +5792,7 @@
       "question": "Quel film danois de 2020 de Thomas Vinterberg a reçu l'Oscar du meilleur film étranger ?",
       "reponses": [
         "Drunk",
-        "Another Round",
+        "Le Festin de Babette",
         "Festen",
         "La Chasse"
       ],
@@ -5802,7 +5802,7 @@
       "theme": "Cinéma",
       "decennie": "2020",
       "niveau": 3,
-      "question": "Quel film de 2021 de Céline Sciamma suit une petite fille et sa mère ?",
+      "question": "Quel film de 2021 de Céline Sciamma raconte une fillette qui rencontre sa mère au même âge qu'elle ?",
       "reponses": [
         "Petite Maman",
         "Portrait de la jeune fille en feu",
@@ -5906,7 +5906,7 @@
       "theme": "Séries et télé",
       "decennie": "2020",
       "niveau": 1,
-      "question": "Quelle série sur HBO suit des adolescents dans un lycée américain ?",
+      "question": "Quelle série de HBO suit des lycéens américains entre fêtes et addictions ?",
       "reponses": [
         "Euphoria",
         "Elite",
@@ -5945,7 +5945,7 @@
       "theme": "Séries et télé",
       "decennie": "2020",
       "niveau": 2,
-      "question": "Quelle série de 2021 sur Apple TV+ suit un entraîneur de football américain en Angleterre ?",
+      "question": "Quelle série de 2020 sur Apple TV+ suit un entraîneur de football américain en Angleterre ?",
       "reponses": [
         "Ted Lasso",
         "The Morning Show",
@@ -6036,7 +6036,7 @@
       "theme": "Séries et télé",
       "decennie": "2020",
       "niveau": 3,
-      "question": "Quelle série de 2021 sur HBO se déroule dans une station balnéaire de Sicile ?",
+      "question": "Quelle série de 2022 sur HBO se déroule dans une station balnéaire de Sicile ?",
       "reponses": [
         "The White Lotus",
         "Big Little Lies",
@@ -6049,7 +6049,7 @@
       "theme": "Séries et télé",
       "decennie": "2020",
       "niveau": 3,
-      "question": "Quelle série de 2022 sur Apple TV+ se déroule dans une entreprise de séparation des souvenirs ?",
+      "question": "Quelle série de 2022 sur Apple TV+ suit des employés dont la mémoire est coupée en deux ?",
       "reponses": [
         "Severance",
         "Black Mirror",
@@ -6153,7 +6153,7 @@
       "theme": "Musique",
       "decennie": "2020",
       "niveau": 1,
-      "question": "Quelle chanteuse française a sorti « Bruxelles je t'aime » en 2021 ?",
+      "question": "Quelle chanteuse belge a sorti « Bruxelles je t'aime » en 2021 ?",
       "reponses": [
         "Angèle",
         "Clara Luciani",
@@ -6296,7 +6296,7 @@
       "theme": "Musique",
       "decennie": "2020",
       "niveau": 3,
-      "question": "Quelle chanteuse américaine a sorti « Kill Bill » en 2023 ?",
+      "question": "Quelle chanteuse américaine a sorti « Kill Bill » en 2022 ?",
       "reponses": [
         "SZA",
         "Doja Cat",
@@ -6348,7 +6348,7 @@
       "theme": "Jeux vidéo",
       "decennie": "2020",
       "niveau": 1,
-      "question": "Quel jeu de 2022 sur Switch se déroule dans un monde coloré avec une boule rose ?",
+      "question": "Quel jeu de 2022 sur Switch met en scène une petite boule rose qui avale ses ennemis ?",
       "reponses": [
         "Kirby et le monde oublié",
         "Yoshi's Crafted World",
@@ -6439,7 +6439,7 @@
       "theme": "Jeux vidéo",
       "decennie": "2020",
       "niveau": 2,
-      "question": "Quel jeu de 2022 sur PS5 se déroule en Grèce avec Kratos et Atreus ?",
+      "question": "Quel jeu de 2022 sur PS5 se déroule dans les royaumes nordiques avec Kratos et Atreus ?",
       "reponses": [
         "God of War Ragnarök",
         "God of War",
@@ -6504,7 +6504,7 @@
       "theme": "Jeux vidéo",
       "decennie": "2020",
       "niveau": 3,
-      "question": "Quel jeu de 2021 sur PS5 de science-fiction propose des boucles temporelles ?",
+      "question": "Quel jeu de 2021 sur PS5 suit une astronaute qui meurt et recommence sur une planète hostile ?",
       "reponses": [
         "Returnal",
         "Deathloop",
@@ -6582,7 +6582,7 @@
       "theme": "Sport",
       "decennie": "2020",
       "niveau": 1,
-      "question": "Quel pays a gagné l'Euro 2021 de football ?",
+      "question": "Quel pays a gagné l'Euro 2020, disputé en 2021 ?",
       "reponses": [
         "L'Italie",
         "L'Angleterre",
@@ -6712,7 +6712,7 @@
       "theme": "Sport",
       "decennie": "2020",
       "niveau": 2,
-      "question": "Quelle ville accueillera les Jeux olympiques d'hiver 2026 ?",
+      "question": "Quelles villes ont accueilli les Jeux olympiques d'hiver 2026 ?",
       "reponses": [
         "Milan et Cortina",
         "Pékin",
@@ -6764,7 +6764,7 @@
       "theme": "Sport",
       "decennie": "2020",
       "niveau": 3,
-      "question": "Quel pays a remporté la Coupe d'Afrique des nations 2022 ?",
+      "question": "Quel pays a remporté la Coupe d'Afrique des nations début 2022 au Cameroun ?",
       "reponses": [
         "Le Sénégal",
         "L'Égypte",
@@ -6816,7 +6816,7 @@
       "theme": "Internet et tech",
       "decennie": "2020",
       "niveau": 1,
-      "question": "Quelle application de livraison de repas s'est imposée en France en 2020 ?",
+      "question": "Quelle application de livraison de repas était la plus utilisée en France en 2020 ?",
       "reponses": [
         "Uber Eats",
         "Deliveroo",
@@ -6946,7 +6946,7 @@
       "theme": "Internet et tech",
       "decennie": "2020",
       "niveau": 3,
-      "question": "Quel réseau social audio a connu un succès fulgurant en 2020 avant de fermer ?",
+      "question": "Quel réseau social audio a connu un succès fulgurant en 2020 avant de retomber ?",
       "reponses": [
         "Clubhouse",
         "Twitter Spaces",
@@ -6972,7 +6972,7 @@
       "theme": "Internet et tech",
       "decennie": "2020",
       "niveau": 3,
-      "question": "Quel service de streaming a lancé une offre avec publicité en France en 2023 ?",
+      "question": "Quel service de streaming a lancé une offre avec publicité en France en 2022 ?",
       "reponses": [
         "Netflix",
         "Disney+",
@@ -7011,7 +7011,7 @@
       "theme": "Internet et tech",
       "decennie": "2020",
       "niveau": 3,
-      "question": "Quelle réglementation européenne a encadré les géants du numérique en 2022 ?",
+      "question": "Quelle réglementation européenne de 2022 oblige les plateformes à modérer les contenus illicites ?",
       "reponses": [
         "Le Digital Services Act",
         "Le RGPD",
@@ -7063,7 +7063,7 @@
       "theme": "Enfance",
       "decennie": "2020",
       "niveau": 1,
-      "question": "Quel film d'animation de 2023 raconte l'enfance du chocolatier de Roald Dahl ?",
+      "question": "Quel film de 2023 raconte la jeunesse du chocolatier de Roald Dahl ?",
       "reponses": [
         "Wonka",
         "Charlie et la chocolaterie",
@@ -7119,7 +7119,7 @@
       "reponses": [
         "Les Trolls 2",
         "Les Trolls",
-        "Trolls World Tour",
+        "Baby Boss",
         "Uglydolls"
       ],
       "bonne": 0
@@ -7154,7 +7154,7 @@
       "theme": "Enfance",
       "decennie": "2020",
       "niveau": 2,
-      "question": "Quel film d'animation de 2023 met en scène une famille de canards en migration ?",
+      "question": "Quel film d'animation de 2023 suit une famille de canards qui part vers le sud ?",
       "reponses": [
         "Migration",
         "Les Croods 2",
@@ -7167,7 +7167,7 @@
       "theme": "Enfance",
       "decennie": "2020",
       "niveau": 2,
-      "question": "Quel film d'animation de 2023 suit une petite fille qui se transforme en kraken ?",
+      "question": "Quel film d'animation de 2023 suit une collégienne qui se transforme en créature marine géante ?",
       "reponses": [
         "Ruby, l'ado Kraken",
         "Luca",
@@ -7183,9 +7183,9 @@
       "question": "Quel film de 2022 met en scène le chien de Superman ?",
       "reponses": [
         "Krypto et les Super-Animaux",
-        "DC League of Super-Pets",
+        "Les Indestructibles 2",
         "Bolt",
-        "Sous le soleil"
+        "Comme des bêtes 2"
       ],
       "bonne": 0
     },
@@ -7204,9 +7204,9 @@
     },
     {
       "theme": "Enfance",
-      "decennie": "2020",
+      "decennie": "2010",
       "niveau": 3,
-      "question": "Quel film d'animation français met en scène un ours et une souris à la ville ?",
+      "question": "Quel film d'animation français de 2012 met en scène un ours et une souris à la ville ?",
       "reponses": [
         "Ernest et Célestine",
         "Les Trolls 2",
@@ -7258,7 +7258,7 @@
       "theme": "Tendances",
       "decennie": "2020",
       "niveau": 1,
-      "question": "Quel confinement a été décrété en France en mars 2020 ?",
+      "question": "Quelle mesure a été décrétée en France le 17 mars 2020 ?",
       "reponses": [
         "Le premier confinement lié au Covid",
         "Le confinement de 2021",
@@ -7323,7 +7323,7 @@
       "theme": "Tendances",
       "decennie": "2020",
       "niveau": 2,
-      "question": "Quel footballeur a rejoint l'Arabie saoudite en 2023 ?",
+      "question": "Quel footballeur a rejoint l'Arabie saoudite dès janvier 2023 ?",
       "reponses": [
         "Cristiano Ronaldo",
         "Lionel Messi",
@@ -7336,7 +7336,7 @@
       "theme": "Tendances",
       "decennie": "2020",
       "niveau": 2,
-      "question": "Quel passe a été exigé dans les lieux publics en France en 2021 ?",
+      "question": "Quel document fallait-il présenter dans les lieux publics en France en 2021 ?",
       "reponses": [
         "Le passe sanitaire",
         "La carte d'identité",
@@ -7367,7 +7367,7 @@
         "Les Jeux olympiques de Tokyo",
         "Les Jeux de Paris",
         "La Coupe du monde 2022",
-        "L'Euro 2020"
+        "Les Jeux d'hiver de Pékin"
       ],
       "bonne": 0
     },
@@ -7375,7 +7375,7 @@
       "theme": "Tendances",
       "decennie": "2020",
       "niveau": 2,
-      "question": "Quelle campagne de vaccination a débuté en France en décembre 2020 ?",
+      "question": "Quelle campagne sanitaire a débuté en France le 27 décembre 2020 ?",
       "reponses": [
         "La vaccination contre la Covid-19",
         "La vaccination contre la grippe",
@@ -7401,7 +7401,7 @@
       "theme": "Tendances",
       "decennie": "2020",
       "niveau": 2,
-      "question": "Quelle réforme a provoqué une forte mobilisation en France en 2023 ?",
+      "question": "Quel projet du gouvernement Borne a provoqué une forte mobilisation en France en 2023 ?",
       "reponses": [
         "La réforme des retraites",
         "La réforme du lycée",
@@ -7427,9 +7427,9 @@
       "theme": "Tendances",
       "decennie": "2020",
       "niveau": 3,
-      "question": "Quel prix Goncourt a récompensé « Veiller sur elle » en 2023 ?",
+      "question": "Quel prix littéraire a récompensé « Veiller sur elle » de Jean-Baptiste Andrea en 2023 ?",
       "reponses": [
-        "Le Goncourt",
+        "Le prix Goncourt",
         "Le Renaudot",
         "Le Femina",
         "Le Médicis"
@@ -7440,11 +7440,11 @@
       "theme": "Tendances",
       "decennie": "2020",
       "niveau": 3,
-      "question": "Quelle compétition de rugby la France a-t-elle remportée en 2022 ?",
+      "question": "Quelle compétition la France a-t-elle remportée en 2022 avec le Grand Chelem ?",
       "reponses": [
-        "Le Grand Chelem",
+        "Le Tournoi des Six Nations",
         "La Coupe du monde",
-        "Le Tournoi des Six Nations 2023",
+        "Le Rugby Championship",
         "La Coupe d'automne"
       ],
       "bonne": 0
