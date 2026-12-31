@@ -1,3 +1,5 @@
+import {SONDAGES} from './sondages.js';
+const DUREE_SONDAGE=20000;
 // Règles du jeu. Le serveur décide de tout : ce fichier ne connaît ni le réseau ni l'affichage.
 import {randomUUID} from 'node:crypto';
 import {relever, decerner} from './prix.js';
@@ -45,9 +47,11 @@ export class Game{
     if(this.list().some(p=>cle(p.name)===cle(name)))return{error:'Ce pseudo est déjà pris.',champ:'nom'};
     if(this.list().some(p=>p.char===char))return{error:'Ce personnage vient d’être pris.',champ:'perso'};
     const p={id:randomUUID().slice(0,8),token:randomUUID(),name,char,online:true,offAt:0,photo:null,photoV:0,score:0,imposeFait:false,turbo:false,marche:1,bot,...VIDE()};
-    this.players.set(p.id,p);if(!bot)this.hostId??=p.id;if(this.phase==='defi')p.defi=this.feuille();this.onChange();return{player:p}}
+    this.players.set(p.id,p);
+    if(!bot&&this.phase==='lobby'&&this.debutSalon===null)this.debutSalon=this.now();
+    if(!bot)this.hostId??=p.id;if(this.phase==='defi')p.defi=this.feuille();this.onChange();return{player:p}}
   setPhoto(id,buf){const p=this.players.get(id);if(p){p.photo=buf;p.photoV++;this.onChange()}}
-  remove(id){if(!this.players.delete(id))return;if(this.hostId===id)this.pickHost();if(!this.players.size||this.enJeu&&!this.humains().length)this.lobby();else this.checkAll();this.onChange()}
+  remove(id){if(!this.players.delete(id))return;if(this.phase==='lobby'&&!this.humains().length){this.debutSalon=null;this.tourSalon=0}if(this.hostId===id)this.pickHost();if(!this.players.size||this.enJeu&&!this.humains().length)this.lobby();else this.checkAll();this.onChange()}
   setOnline(id,on){const p=this.players.get(id);if(!p||p.online===on)return;p.online=on;p.offAt=on?0:this.now();
     if(this.enJeu&&!this.humains().some(x=>x.online)&&!this.paused){this.freeze();this.auto=true}
     else if(on&&this.auto){this.auto=false;this.thaw()}
@@ -67,7 +71,7 @@ export class Game{
   skip(by){if(this.chef(by)&&this.enJeu){this.reste=null;this.next()}}
   stop(by){if(this.chef(by))this.lobby()}
   kick(by,id){if(this.chef(by)&&id!==by)this.remove(id)}
-  lobby(){this.reste=null;this.zero();this.to('lobby')}
+  lobby(){this.reste=null;this.zero();if(this.humains().length)this.debutSalon=this.now();this.to('lobby')}
 
   // ─── Actions des joueurs ───
   peut(id,phase,n){const p=this.players.get(id);return p&&this.phase===phase&&!this.paused&&n===this.n?p:null}
@@ -171,6 +175,10 @@ export class Game{
     if(this.avecPouvoirs())return this.distribuer();this.poser()}
   suiteFinale(){if(!this.vainqueur&&this.fi<PLAFOND)return this.questionFinale();const n=this.players.size;this.to('podium',this.dur.podium*(n>2?1:n===2?.8133:.62))}
   update(){
+    if(this.phase==='lobby'&&this.debutSalon!==null){
+      const tour=Math.floor((this.now()-this.debutSalon)/DUREE_SONDAGE);
+      if(tour!==this.tourSalon){this.tourSalon=tour;this.onChange()}
+    }
     const h=this.players.get(this.hostId);
     if(h&&!h.online&&this.now()-h.offAt>10000&&this.humains().some(p=>p.online)){this.pickHost();this.onChange()}
     const marge=this.phase==='question'&&this.list().some(p=>p.online&&p.choice===null)?MARGE_RESEAU_MS:0;

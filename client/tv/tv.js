@@ -162,8 +162,18 @@ const ECRANS={
 // ─── Réception ───
 const MODE={lobby:'plateau',intro:'plateau',vote:'portes',constat:'portes',porte:'portes',finaleintro:'pyramide',podium:'podium',fin:'podium'},modeDe=m=>MODE[m.phase]||(m.finale?'pyramide':'plateau'),cle=m=>m.phase+(m.q?.n??m.defi?.n??'');
 let avant=null,vu={},qrVu='';
+const tempsSondage=$('#temps-sondage');
+let finSondage=0;
 async function recevoir(m){const av=S;S=m;fin=m.left===null?null:performance.now()+m.left;son.volume(m.regl.volume);
   if(m.qr!==qrVu)$('#qr').innerHTML=qrVu=m.qr;txt('#lien',m.lien.replace('http://',''));
+  const sondage=$('#sondage');
+  sondage.hidden=!m.sondage;
+  if(m.sondage){
+    finSondage=performance.now()+m.resteSondage;
+    tempsSondage.max=m.dureeSondage;
+    tempsSondage.value=m.resteSondage;
+    sondage.querySelectorAll('p').forEach((p,i)=>{p.textContent=m.sondage[i]});
+  }
   const chef=m.players.find(p=>p.host)?.name;txt('#places',!m.players.length?'2 à 6 joueurs, sans application':(m.players.length<6?`${m.players.length} sur 6 joueurs.`:'Plateau complet !')+(chef?` ${chef} lance la partie.`:''));
   if(av?.paused!==m.paused){$('#pause').hidden=!m.paused;son.baisser(m.paused);if(m.paused)say(dire('pause'))}
   outils();
@@ -195,6 +205,7 @@ function bouge(a,dt){const m=a.mv;if(!m){if(a.but)a.pos.lerp(a.but,Math.min(1,dt
   if(m.t==='saut'){m.k=Math.min(1,m.k+dt/m.dur);a.pos.lerpVectors(m.de,m.to,m.k);a.pos.y+=Math.sin(m.k*Math.PI)*m.arc;if(m.k===1)fini()}
   if(m.t==='chute'){m.v+=dt*42;a.pos.y-=m.v*dt;if(a.pos.y<=m.to.y){if(m.v>5&&!m.reb){m.reb=1;m.v=-m.v*.28;a.pos.y=m.to.y+.01}else{a.pos.copy(m.to);fini()}}}}
 function loop(){const reel=clock.getDelta(),dt=Math.min(.05,reel);t+=dt;const now=performance.now();if(!S){P.rendu(t,dt,reel);return requestAnimationFrame(loop)}
+  if(S.sondage)tempsSondage.value=Math.max(0,finSondage-now);
   for(const a of acteurs.values()){if(!a.pos)continue;bouge(a,dt);a.g.position.set(a.pos.x,0,a.pos.z);a.h.root.position.copy(a.pos);a.h.root.scale.setScalar(a.ech);
     if(mode==='podium'&&a.r!==undefined&&!a.mv&&a.r<3){a.pos.set(ES.B[a.r].x,Math.max(-9,ES.sommet(a.r)),-.5);a.h.root.position.copy(a.pos)}
     if(a.spirale){const k=(now-a.spirale)/1250;a.h.root.rotation.y=k<1?(1-(1-k)**2)*Math.PI*6:0;if(k>=1)a.spirale=0}
