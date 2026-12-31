@@ -149,11 +149,11 @@ export function makeHost(){
   const ant=[-1,1].map(s=>{const a=group(k,[s*.2,.92,-.1]);a.rotation.z=-s*.5;add(a,cap(.045,.9),toon(0x5d6480),[0,.5,0]);add(a,sphere,toon(0xe8315f,{shiny:.9}),[0,1.05,0],{s:.15});return a});
   add(k,sphere,toon(0x5d6480),[0,.95,-.1],{s:[.36,.16,.26]});
   const mic=group(arms[1].h,[0,0,.1]);mic.rotation.x=1.2;add(mic,cap(.075,.4),toon(0x2d2a5c),[0,.16,0]);add(mic,sphere,toon(0xc9d2e6,{shiny:.8}),[0,.52,0],{s:.19});
-  function draw(t,talk){const g=tex.ctx;g.fillStyle='#8ff0e0';g.fillRect(0,0,512,416);g.fillStyle='#7be3d4';for(let y=0;y<416;y+=26)g.fillRect(0,y,512,12);
-    const bl=(t%3.4)<.13,dx=Math.sin(t*.7)*14;g.fillStyle='#2a1538';
-    for(const x of[160,352]){g.beginPath();g.ellipse(x+dx,150,34,bl?5:56,0,0,7);g.fill();if(!bl){g.fillStyle='#fff';g.beginPath();g.ellipse(x+dx-10,126,12,17,0,0,7);g.fill();g.fillStyle='#2a1538'}}
+  function draw(t,pose){const g=tex.ctx;g.fillStyle='#8ff0e0';g.fillRect(0,0,512,416);g.fillStyle='#7be3d4';for(let y=0;y<416;y+=26)g.fillRect(0,y,512,12);
+    const perdu=pose==='perdu', bl=pose==='sleep'||(t%3.4)<.13,dx=perdu?Math.sin(t*7)*24:Math.sin(t*.7)*14;g.fillStyle='#2a1538';
+    for(const x of[160,352]){g.beginPath();g.ellipse(x+dx,150,34,bl?5:perdu && x===352?22:56,0,0,7);g.fill();if(!bl){g.fillStyle='#fff';g.beginPath();g.ellipse(x+dx-10,126,12,17,0,0,7);g.fill();g.fillStyle='#2a1538'}}
     g.fillStyle='#ff8fa8';for(const x of[84,428]){g.beginPath();g.ellipse(x+dx,236,38,24,0,0,7);g.fill()}
-    const o=talk?22+Math.abs(Math.sin(t*11))*62:34;g.beginPath();g.moveTo(170+dx,248);g.quadraticCurveTo(256+dx,266,342+dx,248);g.quadraticCurveTo(256+dx,262+o*2.1,170+dx,248);g.closePath();g.fillStyle='#6d1230';g.fill();g.lineWidth=13;g.lineJoin='round';g.strokeStyle='#2a1538';g.stroke();
+    const o=pose==='talk'||pose==='wave'?22+Math.abs(Math.sin(t*11))*62:34;g.beginPath();g.moveTo(170+dx,248);g.quadraticCurveTo(256+dx,266,342+dx,248);g.quadraticCurveTo(256+dx,262+o*2.1,170+dx,248);g.closePath();g.fillStyle='#6d1230';g.fill();g.lineWidth=13;g.lineJoin='round';g.strokeStyle='#2a1538';g.stroke();
     g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.moveTo(40,0);g.lineTo(130,0);g.lineTo(30,200);g.lineTo(0,200);g.lineTo(0,80);g.fill();tex.needsUpdate=true}
   return{host:true,root,b,legs,arms,head,k,ant,draw,anim:'talk',ph:0,frozen:0}}
 
@@ -177,7 +177,7 @@ export function animate(h,t,dt){
   h.b.position.y=y;const T=h.tall||1;h.b.scale.set(2-sq,sq*T,2-sq);to(h.b.rotation,'x',lean);to(h.head.rotation,'x',hx);to(h.head.rotation,'z',hz);
   [L,R].forEach((v,i)=>{const s=i?1:-1,m=h.arms[i];to(m.a.rotation,'z',s*v[0]);to(m.e.rotation,'z',s*v[1]);to(m.a.rotation,'x',v[2])});
   to(h.legs[0].a.rotation,'x',lx);to(h.legs[1].a.rotation,'x',rx);
-  if(h.host){h.draw(t,a==='talk');h.ant.forEach((m,i)=>m.rotation.z=(i?-1:1)*(.5+Math.sin(k*4+i)*.06));return}
+  if(h.host){h.draw(t,a);h.ant.forEach((m,i)=>m.rotation.z=(i?-1:1)*(.5+Math.sin(k*4+i)*.06));return}
   h.mood(mood);h.blink-=dt;if(h.blink<-.12){h.blink=1.4+Math.random()*3;h.look=[(Math.random()-.5)*.13,(Math.random()-.5)*.1]}
   const bl=h.blink<0?.08:1;h.eyes.forEach(q=>q.scale.y+=(bl-q.scale.y)*Math.min(1,dt*35));
   h.pups.forEach((p,i)=>{to(p.position,'x',(i?-.04:.04)+h.look[0]);to(p.position,'y',h.look[1])});

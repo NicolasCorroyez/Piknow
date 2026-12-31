@@ -74,8 +74,18 @@ function synchro(){let neuf;const ids=new Set(S.players.map(p=>p.id));for(const 
 
 // ─── Le présentateur ───
 // Ses répliques s’affichent dans une bulle. rire : avec un petit bruit comique
-function annonceResultat(texte){const p=S.prix;say(p?`${p.nom} · ${p.titre} — ${p.chute}`:texte)}
-function say(x,rire){const b=$('#bubble');b.hidden=!x||phase('fin');b.textContent=fr(x||'');if(x){host.anim='talk';parole=performance.now()+4200}if(!b.hidden&&rire)son.fx('pouet',{dans:.15})}
+function gesteAnimateur(){
+  if(S.paused)return 'sleep';
+  if(phase('lobby'))return 'wave';
+  if(phase('porte') && S.v?.egalite && !S.v.impose)return 'perdu';
+  if(phase('attaque'))return 'peur';
+  if(phase('resultat') && !S.finale){
+    if(S.players.every(p=>!p.ok))return 'perdu';
+    if(S.players.length>1 && S.players.every(p=>p.ok))return 'cheer';
+  }
+  return 'talk';
+}
+function say(x,rire){const b=$('#bubble');b.hidden=!x||phase('fin');b.textContent=fr(x||'');if(x){host.anim=gesteAnimateur();parole=performance.now()+4200}if(!b.hidden&&rire)son.fx('pouet',{dans:.15})}
 const meilleur=()=>[...S.players].sort((a,b)=>b.gain-a.gain)[0];
 
 // ─── Écrans ───
@@ -86,7 +96,7 @@ function banniere(x,petit,c=''){const b=$('#banner');b.className=c;b.replaceChil
 const nuit=on=>$('#nuit').classList.toggle('on',on);
 const plateauJeu=()=>{if(S.finale){vue=VUES.cote;P.ciel('finale');host.root.visible=false}else{vue=VUES.jeu;P.ciel('plateau');host.root.position.set(-9.1,0,2.4)}};
 const titreQ=q=>`${q.cat}${q.dec?`, années ${q.dec}`:''}  ${etoiles(q.niveau)}`;
-function quiz(){plateauJeu();montre('quiz');const q=S.q;txt('#quiz h1',fr(q.texte));txt('#quiz .cat',titreQ(q));txt('#quiz .aide',phase('question')?'Les réponses sont sur vos téléphones':q.finale?`Finale, question ${q.fi}`:`Question ${q.num} sur ${q.total}`);$('#quiz').className=S.phase+(q.finale?' cote':'');
+function quiz(){plateauJeu();montre('quiz');const q=S.q;txt('#quiz h1',fr(q.texte));txt('#quiz .cat',titreQ(q));txt('#quiz .aide',q.consigne|| (phase('question')?'Les réponses sont sur vos téléphones':q.finale?`Finale, question ${q.fi}`:`Question ${q.num} sur ${q.total}`));$('#quiz').className=S.phase+(q.finale?' cote':'');
   const A=$('#ans');if(!q.reponses){A.replaceChildren();return}
   if(A.childElementCount!==4||A.dataset.n!=q.n){A.dataset.n=q.n;A.replaceChildren(...q.reponses.map((r,i)=>{const b=el('div','rep a'+i);b.append(el('b','','ABCD'[i]),el('span','',fr(r)),el('em'));return b}))}
   if(S.phase==='resultat')[...A.children].forEach((b,i)=>{b.classList.add(i===q.ok?'good':'off');b.lastChild.replaceChildren(...S.players.filter(p=>p.choice===i).map(p=>{const s=el('u','',p.name);s.style.background=perso(p.char).c[2];return s}))})}
@@ -101,7 +111,7 @@ const ECRANS={
 
   // Pendant le vote, personne ne bouge : les choix restent secrets
   vote(){const v=S.v,q=S.q,dec=v.type==='decennie';D.regler(v.cats,v.cats.map((_,i)=>nomPorte(v,i)));vue=VUES.portes;host.root.position.set(dec?-11.4:-10.4,0,dec?-.6:1.2);P.ciel('violet');montre('banner','jauge');humeur(()=>'idle');son.musique('vote');
-    banniere(dec?'Choisissez une décennie':'Choisissez un thème',dec?`Manche ${q.manche} sur ${q.manches}`:`${annees(q.dec)}, question ${q.num} sur ${q.total}`);
+    banniere(dec&&q.consigne?'Manche collective':dec?'Choisissez une décennie':'Choisissez un thème',dec&&q.consigne?q.consigne:dec?`Manche ${q.manche} sur ${q.manches}`:`${annees(q.dec)}, question ${q.num} sur ${q.total}`);
     const turbos=dec?S.players.filter(p=>p.turbo):[];if(turbos.length){son.fx('turbo',{dans:.4});say(dire('turbo',turbos.map(p=>p.name).join(' et ')))}else say(dire(dec?'decennie':'theme'),true)},
   // On constate les votes : chacun court vers sa porte. C’est le seul moment où l’on peut imposer la sienne.
   constat(){if(!vu.vote)ECRANS.vote();montre('banner','jauge');banniere('Voici les votes !',S.dur>3500?'Tu veux imposer ta porte ? C’est maintenant, sur ton téléphone':'');say(dire('constat'));
@@ -117,6 +127,8 @@ const ECRANS={
   pouvoir(){plateauJeu();montre('banner','jauge');banniere('Choisissez un pouvoir',S.finale?`Finale, question ${S.q.fi}`:`${S.q.cat}, années ${S.q.dec}`,S.finale?'cote':'');$('#jauge').className=S.finale?'cote':'';humeur(()=>'idle');son.musique('vote');say(dire('pouvoir'),true)},
   attaque(){plateauJeu();montre('banner');banniere('Attention les têtes !','',S.finale?'cote':'');say(dire('attaque'));S.attaques.forEach((x,i)=>planifie(450+i*1000,()=>lancer(x)))},
 
+  observation(){plateauJeu();montre('banner');banniere('Mémorisez les quatre cases !','À l’aveugle · Regardez vos téléphones')},
+  placement(){montre('banner');banniere('Téléphones derrière la tête !','Attendez la cloche')},
   lecture(){quiz();humeur(()=>'idle');son.musique(null);son.fx('roulement',{a:[2.2]});say(dire(avant==='pouvoir'?'paix':'lecture'))},
   question(){quiz();humeur(()=>'idle');son.fx('cloche');seconde=99;if(S.finale){const z=S.players.filter(p=>p.effets.some(e=>e.par==='la pyramide'));z.forEach(p=>act(p.id).note={x:'2 malus !',c:'pouv',t:performance.now()+1800});if(z.length)son.fx(z[0].effets.at(-1).k,{dans:.35})}const v=()=>phase('question')&&!S.paused?1+(S.finale?.22:.65)*Math.max(0,1-reste()/S.dur)**1.5:1;S.finale?son.musique('finale',{vitesse:v}):son.musique('question',{vitesse:v});if(!S.finale)say(dire('question'))},
   resultat(){quiz();const bons=S.players.filter(p=>p.ok),n=S.players.length;
@@ -195,7 +207,7 @@ function loop(){const reel=clock.getDelta(),dt=Math.min(.05,reel);t+=dt;const no
   if(mode==='podium'){ES.rendu(dt);const w=S.players.find(p=>p.rank===1),a=w&&act(w.id);if(ES.cour.visible&&a?.pos){ES.cour.t=Math.min(1,(ES.cour.t??1)+dt/.75);const k=ES.cour.t,b=k<.75?(1-(k/.75)**2)*7:Math.sin((k-.75)/.25*Math.PI)*.6;ES.cour.position.set(a.pos.x,a.pos.y+(a.h.b.position.y+5.1*(a.h.tall||1))*a.ech+b,a.pos.z);ES.cour.rotation.y=t*1.8}
     if($('#nuit').classList.contains('on')){const x=Math.sin(t*2.7)*5.2,y=4+Math.sin(t*1.9)*2;pv.set(x,y,0).project(cam);$('#nuit').style.setProperty('--x',(pv.x+1)*50+'%');$('#nuit').style.setProperty('--y',(1-pv.y)*50+'%')}}
   const f=Math.max(1,1.62/cam.aspect);vise.set(...vue.l);if(vue===VUES.gagnant){vise.y=ES.sommet(0)+3.1;but.set(0,vise.y+1.4,20)}else but.set(...vue.p).sub(vise).multiplyScalar(f).add(vise);const e=Math.min(1,dt*(mode==='podium'?2.6:4));oeil.lerp(but,e);mire.lerp(vise,e);cam.position.set(oeil.x+Math.sin(t*.4)*.25,oeil.y,oeil.z);cam.lookAt(mire);
-  if(host.anim==='talk'&&now>parole)host.anim=phase('podium')?'bravo':'idle';if(S.phase==='lobby'&&now>parole+9000)say(dire('attente'),Math.random()<.4);
+  if(now>parole)host.anim=phase('podium')?'bravo':'idle';if(S.phase==='lobby'&&now>parole+9000)say(dire('attente'),Math.random()<.4);
   if(host.root.visible)animate(host,t,dt);const b=$('#bubble');if(!b.hidden){if(!host.root.visible)b.hidden=true;else{const sous=phase('question','resultat','defi','defiresultat','defiintro','podium'),salon=$('#salon'),bord=(salon.hidden?0:salon.offsetLeft+salon.offsetWidth)+10,w=b.offsetWidth;b.classList.toggle('sous',sous);
     ecran(b,host.root.position.x-.1,sous?-.35:6.3,host.root.position.z,bord+w/2);const max=tv.clientWidth-w/2-10;if(parseFloat(b.style.left)>max)b.style.left=max+'px';const x=(pv.x+1)/2*tv.clientWidth-(parseFloat(b.style.left)-w/2);b.style.setProperty('--q',Math.max(24,Math.min(w-40,x-8))+'px')}}
   P.emblem.rotation.z=Math.sin(t*.5)*.05;
