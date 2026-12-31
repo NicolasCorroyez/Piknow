@@ -79,12 +79,16 @@ test('questions fournies : 4 décennies, 8 thèmes, 3 niveaux partout, sans rép
 test('perso.json : sans décennie, ses questions sont proposées partout',()=>{const d=mkdtempSync(join(tmpdir(),'gm-'));writeFileSync(join(d,'p.json'),JSON.stringify({categorie:'Entre nous',questions:[{question:'Qui ?',reponses:['a','b','c','d'],bonne:1}]}));writeFileSync(join(d,'x.json'),JSON.stringify({decennie:'1990',questions:[{theme:'T',question:'?',reponses:['a','b','c','d'],bonne:1}]}));const r=charger(d);assert.equal(r.erreurs.length,1);const b=new Bank(r.bank);for(const x of['90','2020'])assert.equal(b.pick(x,'Entre nous',1).question,'Qui ?')});
 test('défis fournis : valides et solutions justes',()=>{const d=chargerDefis(join(RACINE,'defis'));assert.deepEqual(d.erreurs,[]);for(let i=0;i<40;i++){const r=d.relier(),o=d.paires.find(x=>x.titre===r.titre);r.gauche.forEach((g,k)=>assert.equal(r.droite[r.sol[k]],o.paires.find(p=>p[0]===g)[1]));const t=d.trier(),u=d.tris.find(x=>x.titre===t.titre);assert.equal(t.elements.length,12);t.elements.forEach((e,k)=>assert.ok([u.gauche,u.droite][t.sol[k]].includes(e)))}});
 
-test('salon : la télé affiche un dilemme toutes les 20 secondes, même avant la première inscription',()=>{
+test('salon : la télé affiche un dilemme toutes les 20 secondes, après la première inscription humaine',()=>{
   const {g,av}=partie(0);
+  av(45000);
+  g.join('Robot',CHARS[1],{bot:'moyen'});
+  g.join('',CHARS[0]);
+  assert.equal(g.tvView().sondage,undefined);
+  const joueur=g.join('Invité',CHARS[0]).player;
   const premier=g.tvView().sondage;
   assert.equal(premier.length,2);
   av(19999);
-  const joueur=g.join('Invité',CHARS[0]).player;
   assert.equal(g.phoneView(joueur).sondage,undefined);
   assert.deepEqual(g.tvView().sondage,premier);
   av(1);

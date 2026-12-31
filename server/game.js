@@ -20,7 +20,7 @@ const VIDE=()=>({choice:null,gain:0,ok:null,t:0,avance:0,vote:null,main:null,ela
 export class Game{
   constructor({bank,defis,now=Date.now,dur=DUREES,onChange=()=>{}}){
     Object.assign(this,{bank,defis,now,dur,onChange,phase:'lobby',players:new Map(),hostId:null,fin:null,reste:null,d:null,regl:{...REGLAGES}});this.zero()}
-  zero(){this.debutSalon=this.now();this.tourSalon=0;Object.assign(this,{manche:0,num:0,n:0,q:null,v:null,dec:null,cats:[],attaques:[],defi:null,types:null,finale:false,fi:0,vainqueur:null});
+  zero(){this.debutSalon=null;this.tourSalon=0;Object.assign(this,{manche:0,num:0,n:0,q:null,v:null,dec:null,cats:[],attaques:[],defi:null,types:null,finale:false,fi:0,vainqueur:null});
     for(const p of this.players.values())Object.assign(p,VIDE(),{score:0,imposeFait:false,turbo:false,marche:1})}
   get paused(){return this.reste!==null}
   get enJeu(){return!['lobby','fin'].includes(this.phase)}
@@ -39,9 +39,11 @@ export class Game{
     if(this.list().some(p=>cle(p.name)===cle(name)))return{error:'Ce pseudo est déjà pris.',champ:'nom'};
     if(this.list().some(p=>p.char===char))return{error:'Ce personnage vient d’être pris.',champ:'perso'};
     const p={id:randomUUID().slice(0,8),token:randomUUID(),name,char,online:true,offAt:0,photo:null,photoV:0,score:0,imposeFait:false,turbo:false,marche:1,bot,...VIDE()};
-    this.players.set(p.id,p);if(!bot)this.hostId??=p.id;if(this.phase==='defi')p.defi=this.feuille();this.onChange();return{player:p}}
+    this.players.set(p.id,p);
+    if(!bot&&this.phase==='lobby'&&this.debutSalon===null)this.debutSalon=this.now();
+    if(!bot)this.hostId??=p.id;if(this.phase==='defi')p.defi=this.feuille();this.onChange();return{player:p}}
   setPhoto(id,buf){const p=this.players.get(id);if(p){p.photo=buf;p.photoV++;this.onChange()}}
-  remove(id){if(!this.players.delete(id))return;if(this.hostId===id)this.pickHost();if(!this.players.size||this.enJeu&&!this.humains().length)this.lobby();else this.checkAll();this.onChange()}
+  remove(id){if(!this.players.delete(id))return;if(this.phase==='lobby'&&!this.humains().length){this.debutSalon=null;this.tourSalon=0}if(this.hostId===id)this.pickHost();if(!this.players.size||this.enJeu&&!this.humains().length)this.lobby();else this.checkAll();this.onChange()}
   setOnline(id,on){const p=this.players.get(id);if(!p||p.online===on)return;p.online=on;p.offAt=on?0:this.now();
     if(this.enJeu&&!this.humains().some(x=>x.online)&&!this.paused){this.freeze();this.auto=true}
     else if(on&&this.auto){this.auto=false;this.thaw()}
@@ -61,7 +63,7 @@ export class Game{
   skip(by){if(this.chef(by)&&this.enJeu){this.reste=null;this.next()}}
   stop(by){if(this.chef(by))this.lobby()}
   kick(by,id){if(this.chef(by)&&id!==by)this.remove(id)}
-  lobby(){this.reste=null;this.zero();this.to('lobby')}
+  lobby(){this.reste=null;this.zero();if(this.humains().length)this.debutSalon=this.now();this.to('lobby')}
 
   // ─── Actions des joueurs ───
   peut(id,phase,n){const p=this.players.get(id);return p&&this.phase===phase&&!this.paused&&n===this.n?p:null}
@@ -148,7 +150,7 @@ export class Game{
     if(this.avecPouvoirs())return this.distribuer();this.poser()}
   suiteFinale(){if(!this.vainqueur&&this.fi<PLAFOND)return this.questionFinale();const n=this.players.size;this.to('podium',this.dur.podium*(n>2?1:n===2?.8133:.62))}
   update(){
-    if(this.phase==='lobby'){
+    if(this.phase==='lobby'&&this.debutSalon!==null){
       const tour=Math.floor((this.now()-this.debutSalon)/DUREE_SONDAGE);
       if(tour!==this.tourSalon){this.tourSalon=tour;this.onChange()}
     }
@@ -171,7 +173,7 @@ export class Game{
     v:['vote','constat','porte'].includes(this.phase)?this.v:null}}
   montreGains(){return['resultat','defiresultat'].includes(this.phase)}
   tvView(){const b=this.base();if(b.q&&this.phase==='question')delete b.q.reponses; // la télé ne montre pas les réponses pendant qu’on joue
-    return{t:'tv',...b,...(this.phase==='lobby'&&{sondage:SONDAGES[this.tourSalon%SONDAGES.length]}),attaques:this.attaques,vainqueur:['podium','fin'].includes(this.phase)?this.vainqueur:null,
+    return{t:'tv',...b,...(this.phase==='lobby'&&this.debutSalon!==null&&{sondage:SONDAGES[this.tourSalon%SONDAGES.length]}),attaques:this.attaques,vainqueur:['podium','fin'].includes(this.phase)?this.vainqueur:null,
     players:this.list().map(p=>({id:p.id,name:p.name,char:p.char,score:p.score,online:p.online,photoV:p.photoV,host:p.id===this.hostId,bot:!!p.bot,pret:this.pret(p),rank:this.rank(p),marche:p.marche,effets:p.effets,
       turbo:this.finale?this.phase==='resultat'?p.elan:this.enElan(p):p.turbo,vote:['constat','porte'].includes(this.phase)?p.vote:null,...(this.phase==='defi'&&p.defi&&{bons:p.defi.bons,coups:p.defi.coups}),...(this.montreGains()&&{choice:p.choice,gain:p.gain,ok:p.ok,avance:p.avance})}))}}
   phoneView(p){const cache=this.phase==='podium',v={t:'phone',...this.base(),taken:this.list().map(x=>x.char),complet:this.players.size>=MAX};
