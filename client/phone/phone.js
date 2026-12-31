@@ -28,7 +28,7 @@ function rendre(){if(!S)return;const me=S.me;$('#tete').hidden=!me;couleurs(me&&
   if(selfie&&['lobby','fin'].includes(S.phase))return selfie==='cadre'?cadrer():proposer();
   if(selfie)selfie=null;
   if(S.paused)return ecran('pause',()=>[carte('Pause','La partie reprend bientôt.')],true);
-  ({lobby:salon,fin:final,vote:vote,constat:constat,porte:porte,pouvoir:pouvoir,question:question,resultat:resultat,defiintro:defiIntro,defi:defi,defiresultat:defiResultat,podium:podium}[S.phase]||regarde)()}
+  ({lobby:salon,fin:final,vote:vote,constat:constat,porte:porte,pouvoir:pouvoir,question:question,resultat:resultat,defiintro:defiIntro,defi:defi,defiresultat:defiResultat,classement:()=>ecran('classement',()=>[carte('Classement de la manche','Regarde la télé !')],true),podium:podium}[S.phase]||regarde)()}
 const carte=(t,...x)=>h('div',{className:'carte'},h('h1',{},t),x.map(y=>typeof y==='string'?h('p',{},y):y));
 
 // ─── Inscription ───
