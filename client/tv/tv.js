@@ -24,7 +24,7 @@ function creer(p){const h=makeHero(byId[p.char]),g=group(scene),pod=group(g);sce
   add(pod,lathe([[0,0],[1.32,0],[1.42,.08],[1.36,.5],[1.24,.88],[1.12,1],[0,1]],50),toon(new THREE.Color(byId[p.char].col)));add(pod,torus(1.22,.1),toon(0xffc42e),[0,.94,0],{r:[Math.PI/2,0,0]});
   const plate=canvasTex(720,240,()=>{}),pl=new THREE.Mesh(new THREE.CylinderGeometry(1.38,1.5,.94,40,1,true,-.98,1.96),new THREE.MeshBasicMaterial({map:plate,transparent:true}));pl.position.y=.45;pod.add(pl);
   const bulle=el('div','etiq');bulle.hidden=true;$('#etiqs').append(bulle);
-  const a={p,h,g,plate,bulle,vu:p.score,pos:null,but:null,mv:null,ech:1,photoV:0,sub:new Map(),neuf:9};plaque(a);acteurs.set(p.id,a);fete(a,'cheer',2200);return a}
+  const a={p,h,g,plate,bulle,vu:phase('resultat')?p.score-p.gain:p.score,pos:null,but:null,mv:null,ech:1,photoV:0,sub:new Map(),neuf:9};plaque(a);acteurs.set(p.id,a);fete(a,'cheer',2200);return a}
 function retirer(a){scene.remove(a.g,a.h.root);a.bulle.remove();acteurs.delete(a.p.id);for(const o of[a.g,a.h.root])o.traverse(m=>m.material?.map?.dispose())}
 function photo(a){a.photoV=a.p.photoV;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=768;const g=c.getContext('2d'),k=768/400;g.scale(k,k);g.save();g.beginPath();g.ellipse(200,200,184,190,0,0,7);g.clip();g.drawImage(im,0,0,400,400);g.restore();g.beginPath();g.ellipse(200,200,184,190,0,0,7);g.lineWidth=13;g.strokeStyle='#2a1538';g.stroke();a.h.photo(c);if(S.phase==='lobby'){fete(a,'cheer',1800);son.fx('pop')}};im.src=`/photo/${a.p.id}?v=${a.p.photoV}`}
 // Une pose de base, et des poses passagères par-dessus
@@ -60,7 +60,7 @@ function etiquette(a){const p=a.p;let t='',c='';const now=performance.now();
   else if(phase('question','pouvoir')&&p.pret){t=phase('question')?'Répondu':'Prêt';c='ok'}
   else if(phase('defi')){const d=S.defi.type==='relier';t=p.pret?'Fini !':`${d?p.bons:p.coups} / ${d?6:12}`;c=p.pret?'ok':''}
   else if(phase('defiresultat')){t='+'+nb(p.gain);c=p.gain?'gain':'rate'}
-  else if(phase('resultat')){t=S.finale?(p.avance?`+${p.avance} marche${p.avance>1?'s':''}`:p.choice===null?'Trop tard':'Raté'):p.gain?'+'+nb(p.gain):p.choice===null?'Trop tard':'Raté';c=p.ok?p.turbo?'gain turbo':'gain':'rate'}
+  else if(phase('resultat')&&etapeCorrection==='points'){t=S.finale?(p.avance?`+${p.avance} marche${p.avance>1?'s':''}`:p.choice===null?'Trop tard':'Raté'):p.gain?'+'+nb(p.gain):p.choice===null?'Trop tard':'Raté';c=p.ok?p.turbo?'gain turbo':'gain':'rate'}
   else if(p.turbo&&mode==='plateau'&&phase('lecture')){t='Turbo';c='turbo'}
   else if(phase('podium')&&trie().findIndex(x=>x.id===p.id)>2||mode==='pyramide'){t=p.name;c='nom'}
   a.tampon=mode==='plateau' && p.gain>0 && c.startsWith('gain');
@@ -101,7 +101,44 @@ const titreQ=q=>`${q.cat}${q.dec?`, années ${q.dec}`:''}  ${etoiles(q.niveau)}`
 function quiz(){plateauJeu();montre('quiz');const q=S.q;txt('#quiz h1',fr(q.texte));txt('#quiz .cat',titreQ(q));txt('#quiz .aide',q.consigne|| (phase('question')?'Les réponses sont sur vos téléphones':q.finale?`Finale, question ${q.fi}`:`Question ${q.num} sur ${q.total}`));$('#quiz').className=S.phase+(q.finale?' cote':'');
   const A=$('#ans');if(!q.reponses){A.replaceChildren();return}
   if(A.childElementCount!==4||A.dataset.n!=q.n){A.dataset.n=q.n;A.replaceChildren(...q.reponses.map((r,i)=>{const b=el('div','rep a'+i);b.append(el('b','','ABCD'[i]),el('span','',fr(r)),el('em'));return b}))}
-  if(S.phase==='resultat')[...A.children].forEach((b,i)=>{b.classList.add(i===q.ok?'good':'off');b.lastChild.replaceChildren(...S.players.filter(p=>p.choice===i).map(p=>{const s=el('u','',p.name);s.style.background=perso(p.char).c[2];return s}))})}
+  if(phase('resultat'))[...A.children].forEach((b,i)=>{
+    b.classList.add(i===q.ok?'good':'off');
+    b.lastChild.replaceChildren(...S.players.filter(p=>p.choice===i).map(p=>{
+      const image=el('img');
+      image.src=p.photoV?`/photo/${p.id}?v=${p.photoV}`:`/img/${p.char}.png`;
+      image.alt=image.title=p.name;
+      image.style.backgroundColor=perso(p.char).c[0];
+      return image;
+    }));
+  })}
+let etapeCorrection='';
+function faitMarquant(){
+  const joueurs=S.players, bons=joueurs.filter(p=>p.ok);
+  if(joueurs.length<2)return '';
+  if(bons.length===joueurs.length)return 'Un sans-faute collectif !';
+  if(bons.length===1 && joueurs.length>=3)return `${bons[0].name} a trouvé la réponse en solo !`;
+  if(joueurs.every(p=>p.choice!==null && p.choice===joueurs[0].choice))return 'Tout le monde est tombé dans le même piège !';
+  return '';
+}
+function avancerCorrection(){
+  const ecoule=S.dur-(S.paused?S.left:reste());
+  const rythme=Math.min(1,S.dur/4800);
+  const etape=ecoule<1000*rythme?'reponse':ecoule<3100*rythme?'choix':'points';
+  if(etape===etapeCorrection)return;
+  etapeCorrection=etape;
+  $('#quiz').dataset.etape=etape;
+  if(etape!=='points')return;
+  humeur(p=>p.ok?'cheer':'sad');
+  if(S.finale){
+    S.players.forEach((p,i)=>{
+      if(!p.avance)return;
+      sauter(act(p.id),PY.place(p.marche,i,S.players.length),{dur:.65,arc:1.5});
+    });
+    if(S.players.some(p=>p.avance))son.fx('marche',{a:[Math.max(...S.players.map(p=>p.marche))-1]});
+  }else if(S.players.some(p=>p.ok)){
+    P.party(V(act(meilleur().id).pos.x,5,3),7);
+  }
+}
 function defi(){vue=VUES.jeu;host.root.position.set(-9.1,0,2.4);P.ciel('violet');const d=S.defi;montre('defi');$('#defi').className=S.phase;txt('#defi h1',fr(d.titre));txt('#defi .cat',S.phase==='defiresultat'?'Les solutions':d.type==='relier'?'Défi : relier':'Défi : trier');
   txt('#defi .regle',d.type==='relier'?'Relie les paires avec ton doigt : +100 par paire, −50 par erreur.':`Glisse chaque mot du bon côté : +100 si c’est juste, −50 sinon.`);
   $('#sol').replaceChildren(...(S.phase!=='defiresultat'?[]:d.type==='relier'?d.gauche.map((g,i)=>{const l=el('li');l.append(el('b','',g),el('span','',d.droite[d.sol[i]]));return l}):[0,1].map(c=>{const l=el('li','cote');l.append(el('b','',d.cotes[c]),el('span','',d.elements.filter((_,i)=>d.sol[i]===c).join(', ')));return l})))}
@@ -133,15 +170,18 @@ const ECRANS={
   placement(){montre('banner');banniere('Téléphones derrière la tête !','Attendez la cloche')},
   lecture(){quiz();humeur(()=>'idle');son.musique(null);son.fx('roulement',{a:[2.2]});say(dire(avant==='pouvoir'?'paix':'lecture'))},
   question(){quiz();humeur(()=>'idle');son.fx('cloche');seconde=99;if(S.finale){const z=S.players.filter(p=>p.effets.some(e=>e.par==='la pyramide'));z.forEach(p=>act(p.id).note={x:'2 malus !',c:'pouv',t:performance.now()+1800});if(z.length)son.fx(z[0].effets.at(-1).k,{dans:.35})}const v=()=>phase('question')&&!S.paused?1+(S.finale?.22:.65)*Math.max(0,1-reste()/S.dur)**1.5:1;S.finale?son.musique('finale',{vitesse:v}):son.musique('question',{vitesse:v});if(!S.finale)say(dire('question'))},
-  resultat(){quiz();const bons=S.players.filter(p=>p.ok),n=S.players.length;
-    if(S.finale){humeur(p=>p.ok?'idle':'sad');son.fx(bons.length?'bonne':'rate');S.players.forEach((p,i)=>{if(!p.avance)return;const a=act(p.id);for(let k=1;k<=p.avance;k++)planifie(900+i*170+(k-1)*620,()=>{const m=p.marche-p.avance+k;if(m<1||m>10)return;a.passager='hop';a.jusqua=performance.now()+430;sauter(a,PY.place(m,i,n),{arc:1.5,fini(){if(k===p.avance)fete(a,'cheer',1500)}});son.fx('marche',{a:[m-1]})})});
-      return}
-    son.musique('accueil',{delai:2.4});humeur(p=>p.ok?'cheer':'sad');son.fx(bons.length?'bonne':'rate');if(bons.length>1&&bons.length===n)son.fx('bravo',{dans:.5});if(bons.length)P.party(V(act(meilleur().id).pos.x,5,3),7);
-    annonceResultat(!bons.length?dire('personne'):bons.length===n&&n>1?dire('tous'):dire('bien',meilleur().name))},
+  resultat(){
+    quiz();say('');humeur(()=>'idle');
+    etapeCorrection='';
+    txt('#fait-marquant',faitMarquant());
+    son.fx(S.players.some(p=>p.ok)?'bonne':'rate');
+    if(!S.finale)son.musique('accueil',{delai:2.4});
+    avancerCorrection();
+  },
 
   defiintro(){defi();humeur(()=>'cheer');son.musique(null);son.fx('cloche');say(dire('defiintro'))},
   defi(){defi();humeur(()=>'idle');seconde=99;son.musique('defi');say(dire('defi'),true)},
-  defiresultat(){defi();son.musique('accueil',{delai:2});const m=meilleur();humeur(p=>p.gain&&p.gain===m.gain?'cheer':p.gain?'bravo':'sad');son.fx(m.gain?'bonne':'rate');annonceResultat(m.gain?dire('defiresultat',m.name):dire('personne'))},
+  defiresultat(){defi();son.musique('accueil',{delai:2});const m=meilleur();humeur(p=>p.gain&&p.gain===m.gain?'cheer':p.gain?'bravo':'sad');son.fx(m.gain?'bonne':'rate');say(m.gain?dire('defiresultat',m.name):dire('personne'))},
 
   finaleintro(){vue=VUES.pyramide;P.ciel('finale');montre('banner');banniere('La grande finale',S.regl.pouvoirs==='aucun'?'Le premier au sommet gagne !':'Dès la marche 5 : 2 malus à chaque question !');host.root.visible=false;humeur(()=>'idle');son.musique('finale');son.fx('fanfare');$('#bubble').hidden=true;
     [...S.players].sort((a,b)=>a.marche-b.marche).forEach((p,k)=>{const i=S.players.indexOf(p),a=act(p.id);a.pos=PY.place(1,i,S.players.length);for(let m=2;m<=p.marche;m++)planifie(1300+k*420+(m-2)*330,()=>{fete(a,'hop',320);sauter(a,PY.place(m,i,S.players.length),{dur:.32,arc:1.1});son.fx('marche',{a:[m-1]})})})},
@@ -207,13 +247,14 @@ function bouge(a,dt){const m=a.mv;if(!m){if(a.but)a.pos.lerp(a.but,Math.min(1,dt
   if(m.t==='saut'){m.k=Math.min(1,m.k+dt/m.dur);a.pos.lerpVectors(m.de,m.to,m.k);a.pos.y+=Math.sin(m.k*Math.PI)*m.arc;if(m.k===1)fini()}
   if(m.t==='chute'){m.v+=dt*42;a.pos.y-=m.v*dt;if(a.pos.y<=m.to.y){if(m.v>5&&!m.reb){m.reb=1;m.v=-m.v*.28;a.pos.y=m.to.y+.01}else{a.pos.copy(m.to);fini()}}}}
 function loop(){const reel=clock.getDelta(),dt=Math.min(.05,reel);t+=dt;const now=performance.now();if(!S){P.rendu(t,dt,reel);return requestAnimationFrame(loop)}
+  if(phase('resultat') && $('#quiz').classList.contains('resultat'))avancerCorrection();
   if(S.sondage)tempsSondage.value=Math.max(0,finSondage-now);
   for(const a of acteurs.values()){if(!a.pos)continue;bouge(a,dt);a.g.position.set(a.pos.x,0,a.pos.z);a.h.root.position.copy(a.pos);a.h.root.scale.setScalar(a.ech);
     if(mode==='podium'&&a.r!==undefined&&!a.mv&&a.r<3){a.pos.set(ES.B[a.r].x,Math.max(-9,ES.sommet(a.r)),-.5);a.h.root.position.copy(a.pos)}
     if(a.spirale){const k=(now-a.spirale)/1250;a.h.root.rotation.y=k<1?(1-(1-k)**2)*Math.PI*6:0;if(k>=1)a.spirale=0}
     if(!a.mv&&mode==='plateau')a.h.root.rotation.y=a.g.rotation.y=a.tourne;
     a.h.anim=a.mv?.t==='cours'&&a.p.online?'run':pose(a);
-    if(a.vu!==a.p.score&&!phase('question')){a.vu=Math.abs(a.p.score-a.vu)<6?a.p.score:a.vu+(a.p.score-a.vu)*Math.min(1,dt*3.5);plaque(a)}
+    if(a.vu!==a.p.score&&!phase('question')&&(!phase('resultat')||etapeCorrection==='points')){a.vu=Math.abs(a.p.score-a.vu)<6?a.p.score:a.vu+(a.p.score-a.vu)*Math.min(1,dt*3.5);plaque(a)}
     animate(a.h,t,dt);a.feu?.tick(t);if(a.sub.size){a.sub.forEach(e=>e.tick(t,dt));if(phase('question'))effets(a)}
     etiquette(a);if(!a.bulle.hidden)ecran(a.bulle,a.pos.x,a.pos.y+(a.tampon?1.35:a.bas?-.3:mode==='pyramide'?5:4.75)*a.ech,a.pos.z+(a.tampon?1.45:a.bas?.4:0))}
   for(let i=vols.length-1;i>=0;i--){const v=vols[i];v.k+=dt/.62;const k=Math.min(1,v.k);v.g.position.lerpVectors(v.a,v.b,k);v.g.position.y+=Math.sin(k*Math.PI)*3;v.g.rotation.set(t*7,t*9,0);v.g.scale.setScalar(Math.min(.8,k*6)*(mode==='pyramide'?.8:1));if(k===1){vols.splice(i,1);v.arrive()}}

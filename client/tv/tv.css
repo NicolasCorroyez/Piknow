@@ -72,3 +72,10 @@ button:focus-visible{outline:4px solid #fff}#outils.calme:not(:focus-within){opa
 }
 @keyframes halo-reponse{25%{opacity:1}}
 @media(prefers-reduced-motion:reduce){#stage{transition:none}#stage::after{animation:none!important}}
+
+#quiz.resultat #ans{row-gap:5.7cqh}
+#quiz .rep em{bottom:-4.7cqh;left:2cqh;right:auto;gap:.45cqh;z-index:2}
+.rep em img{width:6.5cqh;height:6.5cqh;object-fit:cover;object-position:50% 20%;border-radius:50%;border:.35cqh solid var(--ink)}
+#quiz[data-etape="reponse"] .rep em{visibility:hidden}
+#fait-marquant{display:none}
+#quiz.resultat[data-etape="choix"] #fait-marquant:not(:empty){display:block;justify-self:center;margin:3.4cqh 0 0;padding:.4cqh 2cqh;border-radius:2cqh;background:var(--ink);color:white;text-align:center;font-size:3cqh}
