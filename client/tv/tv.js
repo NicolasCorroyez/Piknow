@@ -63,6 +63,8 @@ function etiquette(a){const p=a.p;let t='',c='';const now=performance.now();
   else if(phase('resultat')){t=S.finale?(p.avance?`+${p.avance} marche${p.avance>1?'s':''}`:p.choice===null?'Trop tard':'Raté'):p.gain?'+'+nb(p.gain):p.choice===null?'Trop tard':'Raté';c=p.ok?p.turbo?'gain turbo':'gain':'rate'}
   else if(p.turbo&&mode==='plateau'&&phase('lecture')){t='Turbo';c='turbo'}
   else if(phase('podium')&&trie().findIndex(x=>x.id===p.id)>2||mode==='pyramide'){t=p.name;c='nom'}
+  a.tampon=mode==='plateau' && p.gain>0 && c.startsWith('gain');
+  if(a.tampon)c+=' tampon';
   if(!a.h.root.visible)t='';
   a.bas=c.startsWith('nom');if(a.bulle.hidden!==!t)a.bulle.hidden=!t;if(a.vuC!==c){a.vuC=c;a.bulle.className='etiq '+c}if(t&&a.vuT!==t){a.vuT=t;a.bulle.textContent=fr(t)}a.bulle.style.setProperty('--c',perso(p.char).c[2])}
 
@@ -189,7 +191,7 @@ function loop(){const reel=clock.getDelta(),dt=Math.min(.05,reel);t+=dt;const no
     a.h.anim=a.mv?.t==='cours'&&a.p.online?'run':pose(a);
     if(a.vu!==a.p.score&&!phase('question')){a.vu=Math.abs(a.p.score-a.vu)<6?a.p.score:a.vu+(a.p.score-a.vu)*Math.min(1,dt*3.5);plaque(a)}
     animate(a.h,t,dt);a.feu?.tick(t);if(a.sub.size){a.sub.forEach(e=>e.tick(t,dt));if(phase('question'))effets(a)}
-    etiquette(a);if(!a.bulle.hidden)ecran(a.bulle,a.pos.x,a.pos.y+(a.bas?-.3:mode==='pyramide'?5:4.75)*a.ech,a.pos.z+(a.bas?.4:0))}
+    etiquette(a);if(!a.bulle.hidden)ecran(a.bulle,a.pos.x,a.pos.y+(a.tampon?1.35:a.bas?-.3:mode==='pyramide'?5:4.75)*a.ech,a.pos.z+(a.tampon?1.45:a.bas?.4:0))}
   for(let i=vols.length-1;i>=0;i--){const v=vols[i];v.k+=dt/.62;const k=Math.min(1,v.k);v.g.position.lerpVectors(v.a,v.b,k);v.g.position.y+=Math.sin(k*Math.PI)*3;v.g.rotation.set(t*7,t*9,0);v.g.scale.setScalar(Math.min(.8,k*6)*(mode==='pyramide'?.8:1));if(k===1){vols.splice(i,1);v.arrive()}}
   if(mode==='podium'){ES.rendu(dt);const w=S.players.find(p=>p.rank===1),a=w&&act(w.id);if(ES.cour.visible&&a?.pos){ES.cour.t=Math.min(1,(ES.cour.t??1)+dt/.75);const k=ES.cour.t,b=k<.75?(1-(k/.75)**2)*7:Math.sin((k-.75)/.25*Math.PI)*.6;ES.cour.position.set(a.pos.x,a.pos.y+(a.h.b.position.y+5.1*(a.h.tall||1))*a.ech+b,a.pos.z);ES.cour.rotation.y=t*1.8}
     if($('#nuit').classList.contains('on')){const x=Math.sin(t*2.7)*5.2,y=4+Math.sin(t*1.9)*2;pv.set(x,y,0).project(cam);$('#nuit').style.setProperty('--x',(pv.x+1)*50+'%');$('#nuit').style.setProperty('--y',(1-pv.y)*50+'%')}}
