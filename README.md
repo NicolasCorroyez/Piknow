@@ -32,6 +32,8 @@ Le premier inscrit est l’hôte : il lance la partie, choisit une partie courte
 
 Une partie complète compte 3 manches de 3 questions et 2 défis ; une courte, 2 manches de 3 questions et 1 défi.
 
+**Manche collective.** En deuxième manche, un même geste (moufle, main opposée ou petit doigt) remplace les pouvoirs pour les deux premières questions. Pour la troisième, mémorisez les quatre cases pendant 5 secondes. Vous avez ensuite 2 secondes pour passer le téléphone derrière la tête. À la cloche, la télé révèle la question et vous pouvez répondre. Ce mode est désactivé si les pouvoirs sont réglés sur « aucun ».
+
 **La difficulté** monte doucement au fil des manches (de ★ à ★★★). Les réglages permettent de l’adoucir ou de la corser.
 
 **Le coup de pouce** : à partir de la 2e manche, le dernier tiers du classement passe en « turbo » s’il a au moins 400 points de retard sur le premier : points × 1,5 et un pouvoir de plus au choix. En finale, une bonne réponse fait monter d’une marche de plus ceux qui ont au moins 3 marches de retard. Il se coupe dans les réglages.

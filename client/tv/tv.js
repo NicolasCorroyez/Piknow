@@ -85,7 +85,7 @@ function banniere(x,petit,c=''){const b=$('#banner');b.className=c;b.replaceChil
 const nuit=on=>$('#nuit').classList.toggle('on',on);
 const plateauJeu=()=>{if(S.finale){vue=VUES.cote;P.ciel('finale');host.root.visible=false}else{vue=VUES.jeu;P.ciel('plateau');host.root.position.set(-9.1,0,2.4)}};
 const titreQ=q=>`${q.cat}${q.dec?`, années ${q.dec}`:''}  ${etoiles(q.niveau)}`;
-function quiz(){plateauJeu();montre('quiz');const q=S.q;txt('#quiz h1',fr(q.texte));txt('#quiz .cat',titreQ(q));txt('#quiz .aide',phase('question')?'Les réponses sont sur vos téléphones':q.finale?`Finale, question ${q.fi}`:`Question ${q.num} sur ${q.total}`);$('#quiz').className=S.phase+(q.finale?' cote':'');
+function quiz(){plateauJeu();montre('quiz');const q=S.q;txt('#quiz h1',fr(q.texte));txt('#quiz .cat',titreQ(q));txt('#quiz .aide',q.consigne|| (phase('question')?'Les réponses sont sur vos téléphones':q.finale?`Finale, question ${q.fi}`:`Question ${q.num} sur ${q.total}`));$('#quiz').className=S.phase+(q.finale?' cote':'');
   const A=$('#ans');if(!q.reponses){A.replaceChildren();return}
   if(A.childElementCount!==4||A.dataset.n!=q.n){A.dataset.n=q.n;A.replaceChildren(...q.reponses.map((r,i)=>{const b=el('div','rep a'+i);b.append(el('b','','ABCD'[i]),el('span','',fr(r)),el('em'));return b}))}
   if(S.phase==='resultat')[...A.children].forEach((b,i)=>{b.classList.add(i===q.ok?'good':'off');b.lastChild.replaceChildren(...S.players.filter(p=>p.choice===i).map(p=>{const s=el('u','',p.name);s.style.background=perso(p.char).c[2];return s}))})}
@@ -100,7 +100,7 @@ const ECRANS={
 
   // Pendant le vote, personne ne bouge : les choix restent secrets
   vote(){const v=S.v,q=S.q,dec=v.type==='decennie';D.regler(v.cats,v.cats.map((_,i)=>nomPorte(v,i)));vue=VUES.portes;host.root.position.set(dec?-11.4:-10.4,0,dec?-.6:1.2);P.ciel('violet');montre('banner','jauge');humeur(()=>'idle');son.musique('vote');
-    banniere(dec?'Choisissez une décennie':'Choisissez un thème',dec?`Manche ${q.manche} sur ${q.manches}`:`${annees(q.dec)}, question ${q.num} sur ${q.total}`);
+    banniere(dec&&q.consigne?'Manche collective':dec?'Choisissez une décennie':'Choisissez un thème',dec&&q.consigne?q.consigne:dec?`Manche ${q.manche} sur ${q.manches}`:`${annees(q.dec)}, question ${q.num} sur ${q.total}`);
     const turbos=dec?S.players.filter(p=>p.turbo):[];if(turbos.length){son.fx('turbo',{dans:.4});say(dire('turbo',turbos.map(p=>p.name).join(' et ')))}else say(dire(dec?'decennie':'theme'),true)},
   // On constate les votes : chacun court vers sa porte. C’est le seul moment où l’on peut imposer la sienne.
   constat(){if(!vu.vote)ECRANS.vote();montre('banner','jauge');banniere('Voici les votes !',S.dur>3500?'Tu veux imposer ta porte ? C’est maintenant, sur ton téléphone':'');say(dire('constat'));
@@ -116,6 +116,8 @@ const ECRANS={
   pouvoir(){plateauJeu();montre('banner','jauge');banniere('Choisissez un pouvoir',S.finale?`Finale, question ${S.q.fi}`:`${S.q.cat}, années ${S.q.dec}`,S.finale?'cote':'');$('#jauge').className=S.finale?'cote':'';humeur(()=>'idle');son.musique('vote');say(dire('pouvoir'),true)},
   attaque(){plateauJeu();montre('banner');banniere('Attention les têtes !','',S.finale?'cote':'');say(dire('attaque'));S.attaques.forEach((x,i)=>planifie(450+i*1000,()=>lancer(x)))},
 
+  observation(){plateauJeu();montre('banner');banniere('Mémorisez les quatre cases !','À l’aveugle · Regardez vos téléphones')},
+  placement(){montre('banner');banniere('Téléphones derrière la tête !','Attendez la cloche')},
   lecture(){quiz();humeur(()=>'idle');son.musique(null);son.fx('roulement',{a:[2.2]});say(dire(avant==='pouvoir'?'paix':'lecture'))},
   question(){quiz();humeur(()=>'idle');son.fx('cloche');seconde=99;if(S.finale){const z=S.players.filter(p=>p.effets.some(e=>e.par==='la pyramide'));z.forEach(p=>act(p.id).note={x:'2 malus !',c:'pouv',t:performance.now()+1800});if(z.length)son.fx(z[0].effets.at(-1).k,{dans:.35})}const v=()=>phase('question')&&!S.paused?1+(S.finale?.22:.65)*Math.max(0,1-reste()/S.dur)**1.5:1;S.finale?son.musique('finale',{vitesse:v}):son.musique('question',{vitesse:v});if(!S.finale)say(dire('question'))},
   resultat(){quiz();const bons=S.players.filter(p=>p.ok),n=S.players.length;
