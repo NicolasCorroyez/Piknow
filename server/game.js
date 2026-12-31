@@ -173,7 +173,7 @@ export class Game{
     v:['vote','constat','porte'].includes(this.phase)?this.v:null}}
   montreGains(){return['resultat','defiresultat'].includes(this.phase)}
   tvView(){const b=this.base();if(b.q&&this.phase==='question')delete b.q.reponses; // la télé ne montre pas les réponses pendant qu’on joue
-    return{t:'tv',...b,...(this.phase==='lobby'&&this.debutSalon!==null&&{sondage:SONDAGES[this.tourSalon%SONDAGES.length]}),attaques:this.attaques,vainqueur:['podium','fin'].includes(this.phase)?this.vainqueur:null,
+    return{t:'tv',...b,...(this.phase==='lobby'&&this.debutSalon!==null&&{sondage:SONDAGES[this.tourSalon%SONDAGES.length],dureeSondage:DUREE_SONDAGE,resteSondage:Math.max(0,this.debutSalon+(this.tourSalon+1)*DUREE_SONDAGE-this.now())}),attaques:this.attaques,vainqueur:['podium','fin'].includes(this.phase)?this.vainqueur:null,
     players:this.list().map(p=>({id:p.id,name:p.name,char:p.char,score:p.score,online:p.online,photoV:p.photoV,host:p.id===this.hostId,bot:!!p.bot,pret:this.pret(p),rank:this.rank(p),marche:p.marche,effets:p.effets,
       turbo:this.finale?this.phase==='resultat'?p.elan:this.enElan(p):p.turbo,vote:['constat','porte'].includes(this.phase)?p.vote:null,...(this.phase==='defi'&&p.defi&&{bons:p.defi.bons,coups:p.defi.coups}),...(this.montreGains()&&{choice:p.choice,gain:p.gain,ok:p.ok,avance:p.avance})}))}}
   phoneView(p){const cache=this.phase==='podium',v={t:'phone',...this.base(),taken:this.list().map(x=>x.char),complet:this.players.size>=MAX};

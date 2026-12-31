@@ -86,12 +86,15 @@ test('salon : la télé affiche un dilemme toutes les 20 secondes, après la pre
   g.join('',CHARS[0]);
   assert.equal(g.tvView().sondage,undefined);
   const joueur=g.join('Invité',CHARS[0]).player;
+  assert.equal(g.tvView().resteSondage,20000);
   const premier=g.tvView().sondage;
   assert.equal(premier.length,2);
   av(19999);
+  assert.equal(g.tvView().resteSondage,1);
   assert.equal(g.phoneView(joueur).sondage,undefined);
   assert.deepEqual(g.tvView().sondage,premier);
   av(1);
+  assert.equal(g.tvView().resteSondage,20000);
   assert.notDeepEqual(g.tvView().sondage,premier);
   av(580000);
   assert.deepEqual(g.tvView().sondage,premier);
