@@ -75,6 +75,7 @@ export class Game{
     this.checkAll();this.onChange()}
   answer(id,i,n){const p=this.peut(id,'question',n);if(!p||p.choice!==null||!Number.isInteger(i)||i<0||i>3)return;
     const r=Math.max(0,Math.min(1,(this.fin-this.now())/this.d));p.t=this.now();
+    p.tempsReponse=Math.round((1-r)*this.d);p.dureeQuestion=this.d;
     p.derniereSeconde=this.fin-this.now()<=1000;p.gainPossible=Math.round((500+r*500)*(p.turbo?1.5:1)/5)*5;
     p.choice=i;p.ok=i===this.q.ok;p.gain=p.ok&&!this.finale?Math.round((500+r*500)*(p.turbo?1.5:1)/5)*5:0;this.checkAll();this.onChange()}
   relier(id,g,d,n){const p=this.peut(id,'defi',n),f=p?.defi;if(!f||this.defi.type!=='relier'||f.fini||![g,d].every(x=>Number.isInteger(x)&&x>=0&&x<6)||g in f.faits||Object.values(f.faits).includes(d))return;
@@ -137,7 +138,7 @@ export class Game{
     for(const p of this.list()){p.ok??=false;p.score+=p.gain}
     if(this.finale){for(const p of this.list())p.elan=this.enElan(p);const bons=this.list().filter(p=>p.ok).sort((a,b)=>a.t-b.t);bons.forEach((p,i)=>{p.avance=(i?1:2)+(p.elan?1:0);p.marche=Math.min(SOMMET,p.marche+p.avance)});
       this.vainqueur=bons.find(p=>p.marche>=SOMMET)?.id??null;return this.to('resultat',this.dur.fresultat)}
-    this.historique.push(relever(this.list().filter(p=>p.online||p.choice!==null),this.q.ok));
+    this.historique.push(relever(this.list().filter(p=>p.online||p.choice!==null),this.q.ok,this.q.niveau));
     if(this.num===this.format.questions){
       this.prix=decerner(this.historique,this.list(),this.precedent,this.derniers);
       this.precedent=this.prix?.id??null;
