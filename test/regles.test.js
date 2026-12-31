@@ -78,3 +78,23 @@ test('questions fournies : 4 décennies, 8 thèmes, 3 niveaux partout, sans rép
   for(let i=0;i<50;i++){const l=b.proposer('2010',['Sport','Musique'],['Cinéma']);assert.equal(new Set(l).size,3);assert.ok(!l.some(c=>['Sport','Musique','Cinéma'].includes(c)))}const f=b.hasard(2,['Sport']);assert.notEqual(f.cat,'Sport')});
 test('perso.json : sans décennie, ses questions sont proposées partout',()=>{const d=mkdtempSync(join(tmpdir(),'gm-'));writeFileSync(join(d,'p.json'),JSON.stringify({categorie:'Entre nous',questions:[{question:'Qui ?',reponses:['a','b','c','d'],bonne:1}]}));writeFileSync(join(d,'x.json'),JSON.stringify({decennie:'1990',questions:[{theme:'T',question:'?',reponses:['a','b','c','d'],bonne:1}]}));const r=charger(d);assert.equal(r.erreurs.length,1);const b=new Bank(r.bank);for(const x of['90','2020'])assert.equal(b.pick(x,'Entre nous',1).question,'Qui ?')});
 test('défis fournis : valides et solutions justes',()=>{const d=chargerDefis(join(RACINE,'defis'));assert.deepEqual(d.erreurs,[]);for(let i=0;i<40;i++){const r=d.relier(),o=d.paires.find(x=>x.titre===r.titre);r.gauche.forEach((g,k)=>assert.equal(r.droite[r.sol[k]],o.paires.find(p=>p[0]===g)[1]));const t=d.trier(),u=d.tris.find(x=>x.titre===t.titre);assert.equal(t.elements.length,12);t.elements.forEach((e,k)=>assert.ok([u.gauche,u.droite][t.sol[k]].includes(e)))}});
+
+for (const defis of [true,false]) test('prix unique au dernier résultat, défis '+defis,()=>{
+  const partieTest=partie(2,{...SANS,defis}),{g,j}=partieTest;
+  partieTest.start();
+  for(let manche=1;manche<=2;manche++){
+    for(let num=1;num<=3;num++){
+      partieTest.jusqua('question');
+      g.answer(j[0].id,g.q.ok,g.n);
+      g.answer(j[1].id,(g.q.ok+1)%4,g.n);
+      partieTest.jusqua('resultat');
+      if(defis || num<3)assert.equal(g.tvView().prix,null);
+      if(num<3)g.next();
+    }
+    if(defis)partieTest.jusqua('defiresultat');
+    const prix=g.tvView().prix;
+    if(manche===1){assert.equal(prix.id,j[1].id);assert.deepEqual(g.tvView().prix,prix)}
+    else assert.equal(prix,null);
+    g.next();
+  }
+});
