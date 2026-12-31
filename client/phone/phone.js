@@ -14,7 +14,12 @@ const net=connecter({ouverture:()=>net.send({t:'hello',token:mem.token}),etat:(o
     if(m.t==='token'){mem.token=m.token;selfie='propose';sorti=false}
     else if(m.t==='oublie'){mem.token=null;selfie=null;img=null;etape='nom';sorti=!!m.sorti;cle='';D.open&&D.close()}
     else if(m.t==='erreur'){erreur=m.texte;if(m.champ==='nom')etape='nom';if(m.champ==='perso')etape='perso';if(m.champ==='photo')selfie='propose';cle='';rendre()}
-    else if(m.t==='phone'){S=m;fin=m.left===null?0:performance.now()+m.left;rendre()}}});
+    else if(m.t==='phone'){
+      const memeQuestion=m.phase==='question'&&S?.phase==='question'&&S.q.n===m.q.n&&!S.paused&&!m.paused;
+      S=m;
+      rendre();
+      if(!memeQuestion)fin=m.left===null?0:performance.now()+m.left;
+    }}});
 
 const ecran=(k,f,centre)=>{if(cle===k)return false;cle=k;E.className=centre?'centre':'';E.replaceChildren(...f().filter(Boolean));E.scrollTop=0;return true};
 const couleurs=c=>['--f1','--f2','--f3'].forEach((v,i)=>document.body.style.setProperty(v,(c||['#1fbdb4','#37cfc2','#0d8a94'])[i]));

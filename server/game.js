@@ -20,6 +20,8 @@ const cle=n=>n.toLocaleLowerCase('fr');
 const melange=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const VIDE=()=>({choice:null,gain:0,ok:null,t:0,avance:0,vote:null,main:null,elan:false,attaque:null,effets:[],defi:null});
 
+const MARGE_RESEAU_MS=500;
+
 export class Game{
   constructor({bank,defis,now=Date.now,dur=DUREES,onChange=()=>{}}){
     Object.assign(this,{bank,defis,now,dur:{observation:5000,placement:2000,...dur},onChange,phase:'lobby',players:new Map(),hostId:null,fin:null,reste:null,d:null,regl:{...REGLAGES}});this.zero()}
@@ -77,8 +79,13 @@ export class Game{
   attaquer(id,k,cible,n){const p=this.peut(id,'pouvoir',n);if(!p||p.attaque||!p.main)return;
     if(k===null)p.attaque={k:null};else{if(!p.main.includes(k)||cible===id||!this.players.has(cible))return;p.attaque={k,cible}}
     this.checkAll();this.onChange()}
-  answer(id,i,n){const p=this.peut(id,'question',n);if(!p||p.choice!==null||!Number.isInteger(i)||i<0||i>3)return;
-    const r=Math.max(0,Math.min(1,(this.fin-this.now())/this.d));p.t=this.now();
+  answer(id,i,n,elapsedMs){const p=this.peut(id,'question',n);if(!p||p.choice!==null||!Number.isInteger(i)||i<0||i>3)return;
+    const recu=this.d+this.now()-this.fin;
+    if(elapsedMs!==undefined&&(!Number.isInteger(elapsedMs)||elapsedMs<0||elapsedMs>this.d))return;
+    if(recu>this.d+(elapsedMs===undefined?0:MARGE_RESEAU_MS))return;
+    // Le téléphone peut compenser au maximum un aller-retour de 500 ms.
+    p.t=Math.max(0,recu-MARGE_RESEAU_MS,Math.min(recu,elapsedMs??recu));
+    const r=Math.max(0,1-p.t/this.d);
     p.choice=i;p.ok=i===this.q.ok;p.gain=p.ok&&!this.finale?Math.round((500+r*500)*(p.turbo?1.5:1)/5)*5:0;this.checkAll();this.onChange()}
   relier(id,g,d,n){const p=this.peut(id,'defi',n),f=p?.defi;if(!f||this.defi.type!=='relier'||f.fini||![g,d].every(x=>Number.isInteger(x)&&x>=0&&x<6)||g in f.faits||Object.values(f.faits).includes(d))return;
     const ok=this.defi.sol[g]===d;if(ok){f.faits[g]=d;f.bons++}this.compter(p,ok,{g,d})}
@@ -159,7 +166,8 @@ export class Game{
   update(){
     const h=this.players.get(this.hostId);
     if(h&&!h.online&&this.now()-h.offAt>10000&&this.humains().some(p=>p.online)){this.pickHost();this.onChange()}
-    if(this.fin!==null&&this.now()>=this.fin)this.next()}
+    const marge=this.phase==='question'&&this.list().some(p=>p.online&&p.choice===null)?MARGE_RESEAU_MS:0;
+    if(this.fin!==null&&this.now()>=this.fin+marge)this.next()}
 
   // ─── Classement ───
   parScore(p){return 1+this.list().filter(x=>x.score>p.score).length}
