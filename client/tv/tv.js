@@ -151,6 +151,9 @@ const MODE={lobby:'plateau',intro:'plateau',vote:'portes',constat:'portes',porte
 let avant=null,vu={},qrVu='';
 async function recevoir(m){const av=S;S=m;fin=m.left===null?null:performance.now()+m.left;son.volume(m.regl.volume);
   if(m.qr!==qrVu)$('#qr').innerHTML=qrVu=m.qr;txt('#lien',m.lien.replace('http://',''));
+  const sondage=$('#sondage');
+  sondage.hidden=!m.sondage;
+  if(m.sondage)sondage.querySelectorAll('p').forEach((p,i)=>{p.textContent=m.sondage[i]});
   const chef=m.players.find(p=>p.host)?.name;txt('#places',!m.players.length?'2 à 6 joueurs, sans application':(m.players.length<6?`${m.players.length} sur 6 joueurs.`:'Plateau complet !')+(chef?` ${chef} lance la partie.`:''));
   if(av?.paused!==m.paused){$('#pause').hidden=!m.paused;son.baisser(m.paused);if(m.paused)say(dire('pause'))}
   outils();

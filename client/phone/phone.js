@@ -78,21 +78,8 @@ const robots=()=>{const n=S.players.filter(p=>p.bot).length;return[S.players.len
   n>0&&h('div',{className:'choix'},Object.entries(NIV).map(([k,t])=>{const b=h('button',{onclick(e){niveau=k;net.send({t:'niveau',niveau:k});[...e.currentTarget.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===e.currentTarget))}},t);b.setAttribute('aria-pressed',k===niveau);return b}))]};
 const photoBouton=()=>h('button',{onclick(){selfie='propose';erreur='';cle='';rendre()}},S.me.photoV?'Changer ma photo':'Ajouter ma photo');
 function salon(){const m=S.me,seul=S.players.length<2;ecran('salon'+m.host+m.photoV+S.regl.format+S.players.map(p=>p.id+p.online),()=>m.host?
-  [h('div',{className:'carte'},h('h1',{},'C’est toi qui lances !'),lancer(seul?'Essayer tout seul':'Lancer la partie'),formatPartie(),ouvreReglages(),joueurs(true),robots()),h('section',{id:'sondage',className:'carte'}),photoBouton()]
-  :[h('section',{id:'sondage',className:'carte'}),portrait(),carte('Regarde la télé !',`${S.players.find(p=>p.id===S.hote)?.name||'Le premier joueur'} va lancer la partie.`),photoBouton(),h('button',{onclick(){if(this.dataset.sur)net.send({t:'quit'});else{this.dataset.sur=1;this.textContent='Confirmer ?'}}},'Quitter')],!m.host);
-  const boite=$('#sondage'), poll=S.sondage;
-  if(!poll)return;
-  if(boite.dataset.tour!==String(poll.cle)){
-    boite.dataset.tour=poll.cle;
-    boite.replaceChildren(h('h2',{},'Tu préfères…'),...poll.options.map((texte,choix)=>
-      h('button',{type:'button',onclick:()=>net.send({t:'sondage',cle:poll.cle,choix})},texte,h('small'))));
-  }
-  boite.querySelectorAll('button').forEach((b,i)=>{
-    b.setAttribute('aria-pressed',String(i===poll.choix));
-    const n=poll.totaux[i];
-    b.lastChild.textContent=poll.choix===null?'':(' · '+n+(n>1?' votes':' vote'));
-  })
-}
+  [h('div',{className:'carte'},h('h1',{},'C’est toi qui lances !'),lancer(seul?'Essayer tout seul':'Lancer la partie'),formatPartie(),ouvreReglages(),joueurs(true),robots()),photoBouton()]
+  :[portrait(),carte('Regarde la télé !',`${S.players.find(p=>p.id===S.hote)?.name||'Le premier joueur'} va lancer la partie.`),photoBouton(),h('button',{onclick(){if(this.dataset.sur)net.send({t:'quit'});else{this.dataset.sur=1;this.textContent='Confirmer ?'}}},'Quitter')],!m.host)}
 const regarde=()=>ecran('regarde'+(S.q?.texte||S.phase+S.q?.cat+S.q?.n),()=>[!S.q?.texte&&portrait(),S.q?.texte?h('div',{className:'carte q'},h('p',{},S.q.cat),h('h1',{},S.q.texte)):carte(S.phase==='finaleintro'?'La grande finale !':S.phase==='attaque'?'Attention les têtes !':S.q?.cat||'C’est parti !',S.q?S.finale?'Le premier au sommet gagne !':`Question ${S.q.num} sur ${S.q.total}`:S.phase==='finaleintro'?`Tu pars de la marche ${S.me.marche}. ${S.regl.pouvoirs==='aucun'?'Le premier au sommet gagne !':'Attention : dès la marche 5, tu prends 2 malus à chaque question !'}`:'Regarde la télé !'),S.q?.texte&&h('div',{className:'carte q'},h('p',{},'Prépare ton doigt…'))],true);
 const boutonPorte=(v,i,a={})=>{const[k,c,f]=cat(v.cats[i]),e=h('button',{type:'button',...a},h('img',{src:`/img/cat-${k}.png`,alt:''}),h('span',{},nomPorte(v,i)),h('small'));e.style.setProperty('--p1',f);e.style.setProperty('--p2',c);return e};
 function vote(){const m=S.me,v=S.v,n=S.q.n,dec=v.type==='decennie';
