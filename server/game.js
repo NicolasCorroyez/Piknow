@@ -9,7 +9,7 @@ const questionTele = {
   reponses: ['Marseille', 'Lyon', 'Paris', 'Bordeaux'], ok: 2
 };
 export const DUREES={intro:4000,vote:12000,constat:5000,constatCourt:2500,porte:5400,egalite:1800,pouvoir:14000,attaque:1600,parAttaque:1000,lecture:2500,question:20000,resultat:7000,
-  defiintro:6000,defi:45000,defiresultat:8000,finaleintro:7500,fquestion:10000,fresultat:4800,podium:15000};
+  classement:15000,defiintro:6000,defi:45000,defiresultat:8000,finaleintro:7500,fquestion:10000,fresultat:4800,podium:15000};
 export const DECENNIES=['90','2000','2010','2020'];
 export const FORMATS={courte:{manches:2,questions:3,defis:1},complete:{manches:3,questions:3,defis:2}};
 export const REGLAGES={format:'complete',pouvoirs:'tous',defis:true,niveau:'normal',turbo:true,sans:[],volume:3};
@@ -121,9 +121,10 @@ export class Game{
     case'defi':for(const p of this.list()){p.gain=p.defi?.pts??0;p.score+=p.gain}return this.to('defiresultat');
     case'defiresultat':return this.finManche();
     case'finaleintro':return this.questionFinale();
+    case'classement':return this.manche<this.format.manches?this.ouvrirManche():this.ouvrirFinale();
     case'podium':return this.to('fin')}}
   duree(d){this.d=d;this.fin=this.now()+d;this.onChange()}
-  finManche(){this.defi=null;this.manche<this.format.manches?this.ouvrirManche():this.ouvrirFinale()}
+  finManche(){this.defi=null;this.to('classement')}
   neuf(){this.n++;this.attaques=[];for(const p of this.list())Object.assign(p,VIDE())}
   // Chaque manche commence par le choix d’une décennie
   ouvrirManche(){this.neuf();this.manche++;if(this.manche===2)this.geste=melange(['Moufle · Serre les doigts pour répondre.','Main opposée · Utilise ta main la moins habile.','Petit doigt · Réponds avec ton auriculaire.'])[0];this.num=0;this.q=null;this.dec=null;this.joues=[];this.coupDePouce();this.v={type:'decennie',cats:[...DECENNIES],gagnant:null,egalite:null,impose:null};this.to('vote')}

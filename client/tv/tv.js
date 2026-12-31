@@ -91,7 +91,7 @@ const meilleur=()=>[...S.players].sort((a,b)=>b.gain-a.gain)[0];
 // ─── Écrans ───
 const VUES={lobby:{p:[-3.3,6.2,30],l:[-3.3,4.75,0]},jeu:{p:[0,6.4,30],l:[0,5.15,0]},portes:{p:[0,6.4,28.4],l:[0,5.35,-3]},pyramide:{p:[0,12.2,39],l:[0,8.4,-2]},cote:{p:[-9.7,11.8,40],l:[-9.7,7.1,-2]},podium:{p:[0,7.2,30],l:[0,5.6,0]},gagnant:{p:[0,8.4,17.5],l:[0,7.1,-1]},fin:{p:[4,7,31.5],l:[4,5.5,0]}};
 let vue=VUES.lobby;const oeil=V(...vue.p),mire=V(...vue.l);
-const montre=(...l)=>{for(const i of['logo','salon','quiz','banner','palmares','jauge','defi'])$('#'+i).hidden=!l.includes(i)};
+const montre=(...l)=>{for(const i of['logo','salon','quiz','banner','palmares','bilan','jauge','defi'])$('#'+i).hidden=!l.includes(i)};
 function banniere(x,petit,c=''){const b=$('#banner');b.className=c;b.replaceChildren();if(petit)b.append(el('small','',fr(petit)));b.append(fr(x));b.style.animation='none';b.offsetWidth;b.style.animation=''}
 const nuit=on=>$('#nuit').classList.toggle('on',on);
 const plateauJeu=()=>{if(S.finale){vue=VUES.cote;P.ciel('finale');host.root.visible=false}else{vue=VUES.jeu;P.ciel('plateau');host.root.position.set(-9.1,0,2.4)}};
@@ -154,6 +154,18 @@ const ECRANS={
       planifie(1150,()=>{nuit(false);$('#flash').animate([{opacity:.95},{opacity:0}],600);P.ciel('finale');P.rayons(2.6);montre('banner');banniere(`${w.name} gagne la partie !`,'','or');a.base='cheer';son.fx('fanfare');son.fx('bravo',{dans:.5,a:[4]});say(dire('gagnant',w.name));P.party(V(0,9,1.5),13);son.musique('fin',{delai:1.9});
         ES.cour.visible=true;ES.cour.t=0;planifie(560,()=>son.fx('couronne'));for(let i=0;i<9;i++)planifie(350+i*430,()=>{P.feux(V((i%2?1:-1)*(3+Math.random()*5),8+Math.random()*3.5,-3));if(i%2===0)son.fx('feu')})});
       planifie(3900,()=>vue=VUES.podium)})},
+  classement(){
+    montre('bilan');
+    $('#bubble').hidden=true;
+    son.musique(null);
+    txt('#bilan h1',`Classement · Manche ${S.manche}`);
+    const joueurs=[...S.players].sort((a,b)=>a.rank-b.rank);
+    $('#bilan ol').replaceChildren(...joueurs.map(p=>{
+      const ligne=el('li');
+      ligne.append(el('b','',p.rank),el('span','',p.name),el('strong','',nb(p.score)+' pts'));
+      return ligne;
+    }));
+  },
   fin(){vue=VUES.fin;P.ciel('finale');P.rayons(1.1);montre('banner','palmares');const l=trie();if(!vu.podium){ES.zero();l.slice(0,3).forEach((p,r)=>{const a=act(p.id);ES.B[r].ecrire(p.name);ES.poser(r);a.r=r;a.pos=V(ES.B[r].x,ES.B[r].h+.06,-.5)})}
     l.slice(0,3).forEach(p=>act(p.id).h.root.visible=true);ES.cour.visible=true;ES.cour.t??=1;humeur(p=>p.rank===1?'cheer':'bravo');host.root.position.set(16,0,0);banniere(`${l[0].name} gagne la partie !`,'','or gauche');son.musique('fin');say(dire('fin'));
     $('#palmares').replaceChildren(el('h2','','Classement'),...l.map((p,i)=>{const d=el('li',['or','argent','bronze'][i]||''),im=el('img'),t=el('span');im.src=p.photoV?`/photo/${p.id}?v=${p.photoV}`:`/img/${p.char}.png`;im.className=p.photoV?'ph':'';im.style.background=perso(p.char).c[0];t.append(el('strong','',p.name),el('small','',`Marche ${p.marche} sur 10`));d.append(el('b','',p.rank),im,t,el('i','',nb(p.score)));d.style.animationDelay=(l.length-1-i)*.22+'s';return d}));
