@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import WebSocket from 'ws';
 import {demarrer} from '../server/index.js';
 import {CHARS} from '../server/game.js';
-const dur={intro:100,vote:500,constat:200,constatCourt:100,porte:100,egalite:30,pouvoir:500,attaque:60,parAttaque:20,lecture:60,question:700,resultat:150,defiintro:80,defi:1200,defiresultat:120,finaleintro:80,fquestion:500,fresultat:80,podium:200};
+const dur={intro:100,vote:500,constat:200,constatCourt:100,porte:100,egalite:30,pouvoir:500,attaque:60,parAttaque:20,lecture:60,question:700,resultat:150,classement:180,defiintro:80,defi:1200,defiresultat:120,finaleintro:80,fquestion:500,fresultat:80,podium:200};
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),alea=n=>Math.random()*n|0;
 const jusqua=async(f,quoi)=>{for(let i=0;i<4000;i++){if(f())return;await wait(10)}assert.fail('délai dépassé : '+quoi)};
 function tel(port,token){const c={token,S:null,fuites:[],faits:new Set(),ws:new WebSocket(`ws://localhost:${port}/ws`),send(m){c.ws.readyState===1&&c.ws.send(JSON.stringify(m))}};c.pret=new Promise(r=>c.ws.on('open',()=>{c.send({t:'hello',token});r()}));
@@ -29,7 +29,7 @@ test('partie complète à 6 jusqu’au trophée, avec déconnexion, photo et rev
     const retour=tel(s.port,l[4].token);retour.joue=true;await jusqua(()=>retour.S?.me,'retour');assert.equal(retour.S.me.name,avant.name);assert.ok(retour.S.me.score>=avant.score);l[4]=retour;
     await jusqua(()=>T.phase==='fin','fin');assert.equal(T.players.length,6);assert.ok(T.players.every(p=>p.online&&p.score>=0));assert.deepEqual(l.flatMap(c=>c.fuites),[]);assert.equal(fuiteTv,0);assert.ok(impose>0);
     assert.ok(T.vainqueur||T.players.some(p=>p.rank===1));assert.equal(l[0].S.players.length,6);
-    for(const p of['intro','vote','constat','porte','pouvoir','attaque','lecture','question','resultat','defiintro','defi','defiresultat','finaleintro','podium','fin'])assert.ok(vues.has(p),p);
+    for(const p of['intro','vote','constat','porte','pouvoir','attaque','lecture','question','resultat','defiintro','defi','defiresultat','classement','finaleintro','podium','fin'])assert.ok(vues.has(p),p);
     l[0].send({t:'start'});await jusqua(()=>T.phase==='intro','revanche');assert.ok(T.players.every(p=>p.score===0));assert.equal(T.players[2].photoV,1);
     l[0].send({t:'kick',id:T.players[5].id});await jusqua(()=>l[5].oublie&&T.players.length===5,'exclusion');
     for(const u of['/../package.json','/%2e%2e/package.json','/server/game.js','/photo/rien'])assert.equal((await fetch(`http://localhost:${s.port}${u}`)).status,404,u);
