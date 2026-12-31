@@ -28,7 +28,7 @@ const MARGE_RESEAU_MS=500;
 export class Game{
   constructor({bank,defis,now=Date.now,dur=DUREES,onChange=()=>{}}){
     Object.assign(this,{bank,defis,now,dur:{observation:5000,placement:2000,...dur},onChange,phase:'lobby',players:new Map(),hostId:null,fin:null,reste:null,d:null,regl:{...REGLAGES}});this.zero()}
-  zero(){Object.assign(this,{manche:0,num:0,n:0,q:null,v:null,dec:null,cats:[],attaques:[],defi:null,types:null,finale:false,fi:0,vainqueur:null});
+  zero(){Object.assign(this,{historique:[],derniers:[],precedent:null,prix:null,manche:0,num:0,n:0,q:null,v:null,dec:null,cats:[],attaques:[],defi:null,types:null,finale:false,fi:0,vainqueur:null});
     for(const p of this.players.values())Object.assign(p,VIDE(),{score:0,imposeFait:false,turbo:false,marche:1})}
   get paused(){return this.reste!==null}
   get enJeu(){return!['lobby','fin'].includes(this.phase)}
@@ -130,7 +130,7 @@ export class Game{
   finManche(){this.defi=null;this.manche<this.format.manches?this.ouvrirManche():this.ouvrirFinale()}
   neuf(){this.n++;this.attaques=[];for(const p of this.list())Object.assign(p,VIDE())}
   // Chaque manche commence par le choix d’une décennie
-  ouvrirManche(){this.neuf();this.manche++;if(this.manche===2)this.geste=melange(['Moufle · Serre les doigts pour répondre.','Main opposée · Utilise ta main la moins habile.','Petit doigt · Réponds avec ton auriculaire.'])[0];this.num=0;this.q=null;this.dec=null;this.joues=[];this.coupDePouce();this.v={type:'decennie',cats:[...DECENNIES],gagnant:null,egalite:null,impose:null};this.to('vote')}
+  ouvrirManche(){this.historique=[];this.neuf();this.manche++;if(this.manche===2)this.geste=melange(['Moufle · Serre les doigts pour répondre.','Main opposée · Utilise ta main la moins habile.','Petit doigt · Réponds avec ton auriculaire.'])[0];this.num=0;this.q=null;this.dec=null;this.joues=[];this.coupDePouce();this.v={type:'decennie',cats:[...DECENNIES],gagnant:null,egalite:null,impose:null};this.to('vote')}
   voteTheme(){this.neuf();this.num++;this.q=null;this.v={type:'theme',cats:this.bank.proposer(this.dec,this.joues,this.regl.sans),gagnant:null,egalite:null,impose:null};this.to('vote')}
   trancher(){const v=this.v,c=this.compte(),max=Math.max(...c),ex=c.map((_,i)=>i).filter(i=>c[i]===max);
     if(v.impose)v.gagnant=v.impose.i;else{v.gagnant=ex[Math.random()*ex.length|0];v.egalite=ex.length>1?ex:null}
