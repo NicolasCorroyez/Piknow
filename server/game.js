@@ -1,5 +1,6 @@
 // Règles du jeu. Le serveur décide de tout : ce fichier ne connaît ni le réseau ni l'affichage.
 import {randomUUID} from 'node:crypto';
+import {relever, decerner} from './prix.js';
 export const CHARS=['pistache','zinzin','comete','dusty','rita','palourde','boulon','marcel'];
 export const POUVOIRS=['gel','gluant','lettres','bombes','grignoteurs','cadenas'];
 const questionTele = {
@@ -153,6 +154,12 @@ export class Game{
     for(const p of this.list()){p.ok??=false;p.score+=p.gain}
     if(this.finale){for(const p of this.list())p.elan=this.enElan(p);const bons=this.list().filter(p=>p.ok).sort((a,b)=>a.t-b.t);bons.forEach((p,i)=>{p.avance=(i?1:2)+(p.elan?1:0);p.marche=Math.min(SOMMET,p.marche+p.avance)});
       this.vainqueur=bons.find(p=>p.marche>=SOMMET)?.id??null;return this.to('resultat',this.dur.fresultat)}
+    this.historique.push(relever(this.list().filter(p=>p.online||p.choice!==null),this.q.ok,this.q.niveau));
+    if(this.num===this.format.questions){
+      this.prix=decerner(this.historique,this.list(),this.precedent,this.derniers);
+      this.precedent=this.prix?.id??null;
+      this.derniers=this.historique.at(-1).filter(q=>q.dernier).map(q=>q.id);
+    }
     this.to('resultat')}
 
   nouveauDefi(){this.neuf();const type=this.types[(this.manche-1)%2];this.defi={type,...this.defis[type]()};for(const p of this.list())p.defi=this.feuille();this.to('defiintro')}

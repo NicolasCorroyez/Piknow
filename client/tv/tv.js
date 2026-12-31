@@ -135,11 +135,11 @@ const ECRANS={
     if(S.finale){humeur(p=>p.ok?'idle':'sad');son.fx(bons.length?'bonne':'rate');S.players.forEach((p,i)=>{if(!p.avance)return;const a=act(p.id);for(let k=1;k<=p.avance;k++)planifie(900+i*170+(k-1)*620,()=>{const m=p.marche-p.avance+k;if(m<1||m>10)return;a.passager='hop';a.jusqua=performance.now()+430;sauter(a,PY.place(m,i,n),{arc:1.5,fini(){if(k===p.avance)fete(a,'cheer',1500)}});son.fx('marche',{a:[m-1]})})});
       return}
     son.musique('accueil',{delai:2.4});humeur(p=>p.ok?'cheer':'sad');son.fx(bons.length?'bonne':'rate');if(bons.length>1&&bons.length===n)son.fx('bravo',{dans:.5});if(bons.length)P.party(V(act(meilleur().id).pos.x,5,3),7);
-    say(!bons.length?dire('personne'):bons.length===n&&n>1?dire('tous'):dire('bien',meilleur().name))},
+    annonceResultat(!bons.length?dire('personne'):bons.length===n&&n>1?dire('tous'):dire('bien',meilleur().name))},
 
   defiintro(){defi();humeur(()=>'cheer');son.musique(null);son.fx('cloche');say(dire('defiintro'))},
   defi(){defi();humeur(()=>'idle');seconde=99;son.musique('defi');say(dire('defi'),true)},
-  defiresultat(){defi();son.musique('accueil',{delai:2});const m=meilleur();humeur(p=>p.gain&&p.gain===m.gain?'cheer':p.gain?'bravo':'sad');son.fx(m.gain?'bonne':'rate');say(m.gain?dire('defiresultat',m.name):dire('personne'))},
+  defiresultat(){defi();son.musique('accueil',{delai:2});const m=meilleur();humeur(p=>p.gain&&p.gain===m.gain?'cheer':p.gain?'bravo':'sad');son.fx(m.gain?'bonne':'rate');annonceResultat(m.gain?dire('defiresultat',m.name):dire('personne'))},
 
   finaleintro(){vue=VUES.pyramide;P.ciel('finale');montre('banner');banniere('La grande finale',S.regl.pouvoirs==='aucun'?'Le premier au sommet gagne !':'Dès la marche 5 : 2 malus à chaque question !');host.root.visible=false;humeur(()=>'idle');son.musique('finale');son.fx('fanfare');$('#bubble').hidden=true;
     [...S.players].sort((a,b)=>a.marche-b.marche).forEach((p,k)=>{const i=S.players.indexOf(p),a=act(p.id);a.pos=PY.place(1,i,S.players.length);for(let m=2;m<=p.marche;m++)planifie(1300+k*420+(m-2)*330,()=>{fete(a,'hop',320);sauter(a,PY.place(m,i,S.players.length),{dur:.32,arc:1.1});son.fx('marche',{a:[m-1]})})})},
