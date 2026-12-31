@@ -119,7 +119,17 @@ function aveugle(){
 function question(){const m=S.me,q=S.q;if(ecran('q'+q.n,()=>[h('div',{id:'chrono'},h('i')),h('div',{className:'carte q'},h('p',{},`${q.cat}${q.dec?`, années ${q.dec}`:''} ${etoiles(q.niveau)}`),h('h1',{},q.texte),q.consigne&&h('p',{},q.consigne)),h('div',{id:'reps'},q.reponses.map((r,i)=>h('button',{type:'button',...touche(()=>{if($('#reps').classList.contains('fait')||!net.send({t:'answer',i,n:q.n}))return;vibre(35);marque(i)})},h('b',{},'ABCD'[i]),h('span',{},r)))),h('p',{id:'etat'},[...new Set(m.effets.map(e=>e.par))].length?`Attaque de ${[...new Set(m.effets.map(e=>e.par))].join(' et ')} !`:' ')])){vibre(m.effets.length?[60,40,60]:15);nettoyer();
     const reste=(q.finale?5000:10000)-(S.dur-S.left);if(m.choice===null&&m.effets.length&&reste>300)requestAnimationFrame(()=>{if(cle==='q'+q.n)nettoie=poser($('#reps'),m.effets,reste,vibre)})}
   if(m.choice!==null)marque(m.choice)}
-function marque(i){nettoyer();$('#reps').classList.add('fait');[...$('#reps').children].forEach((b,k)=>b.classList.toggle('moi',k===i));$('#etat').textContent='Réponse envoyée. Regarde la télé\u00a0!'}
+function marque(i){
+  nettoyer();
+  const reps=$('#reps');
+  reps.classList.add('fait');
+  reps.querySelectorAll('button').forEach((bouton,k)=>{
+    bouton.classList.toggle('moi',k===i);
+    bouton.disabled=true;
+  });
+  const confirmation=`Réponse ${'ABCD'[i]} verrouillée.`;
+  if($('#etat').textContent!==confirmation)$('#etat').textContent=confirmation;
+}
 const place=r=>r===1?'Tu es en tête !':`Tu es ${r}e sur ${S.players.length}.`;
 // ─── Pouvoirs ───
 let arme=null,nPouv=0;

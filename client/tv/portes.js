@@ -18,6 +18,20 @@ export const OBJETS={
   perso(g){const s=new THREE.Shape();s.moveTo(0,-.75);s.bezierCurveTo(-1.5,.1,-.85,1.15,0,.5);s.bezierCurveTo(.85,1.15,1.5,.1,0,-.75);add(g,extrude(s,.26,.1),toon(0xff4f7b,{shiny:.7}),[0,.05,0])}};
 const arche=(w,h)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h-w/2);s.absarc(0,h-w/2,w/2,0,Math.PI);s.closePath();return s};
 
+const illustrations = new Map();
+const chargeur = new THREE.TextureLoader();
+
+function illustrer(porte, cle){
+  let texture = illustrations.get(cle);
+  if(!texture){
+    texture = chargeur.load('/img/cat-' + cle + '.png');
+    texture.colorSpace = THREE.SRGBColorSpace;
+    illustrations.set(cle, texture);
+  }
+  porte.material.map = texture;
+  porte.material.needsUpdate = true;
+}
+
 export function portes(parent,ampoule,{n=3,pas=6.1,dx=0,taille=1}={}){
   const l=Array.from({length:n},(_,i)=>{const u=i-(n-1)/2,g=group(parent,[u*pas+dx,0,-6.4]);g.rotation.y=-u*.14;g.scale.setScalar(taille);
     add(g,extrude(arche(4.1,6.1),.5,.12),toon(0xffe9b8),[0,0,-.2]);const fond=new THREE.Mesh(new THREE.ShapeGeometry(arche(3.1,5.5),30),new THREE.MeshBasicMaterial({color:0xfff3b0}));fond.position.z=.19;g.add(fond);
@@ -26,10 +40,19 @@ export function portes(parent,ampoule,{n=3,pas=6.1,dx=0,taille=1}={}){
     for(let k=0;k<9;k++){const a=Math.PI*k/8;ampoule(g,Math.cos(a)*1.82,4.05+Math.sin(a)*1.82,.24,k,.13)}
     const v=group(g,[0,2.5,.85]);for(const r of[.62,-.62]){const p=add(v,rbox(4.7,.62,.18,.07),toon(0xb5692e),[0,0,r>0?0:.12],{r:[0,0,r]});for(const x of[-2.05,2.05])add(p,sphere,toon(0xdfe6f5,{shiny:.8}),[x,0,.1],{s:[.11,.11,.07]})}
     const pl=add(v,rbox(2.5,1.05,.2,.16),toon(0xe8315f),[0,0,.34],{r:[0,0,-.12]}),vt=canvasTex(480,200,(c)=>{c.font='120px "Titan One"';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText('Fermé',240,108)}),vm=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.96),new THREE.MeshBasicMaterial({transparent:true,map:vt}));vm.position.z=.12;pl.add(vm);v.visible=false;
-    return{g,piv,mc,mf,me,tex,v,taille,objet:group(g,[0,8.5,.3]),ouvert:0,zoom:1,t:0}});
+    let illustration;
+    if(n===3){
+      const blason=group(g,[0,8.52,.38]);
+      add(blason,rbox(3.2,2.38,.26,.12),toon(0xfff0c4));
+      illustration=new THREE.Mesh(new THREE.PlaneGeometry(2.35,2.25),
+        new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false}));
+      illustration.position.z=.15;
+      blason.add(illustration);
+    }
+    return{illustration,g,piv,mc,mf,me,tex,v,taille,objet:group(g,[0,8.5,.3]),ouvert:0,zoom:1,t:0}});
   let nom='';
   return{l,
-    regler(cats,noms=cats){nom=cats.join();l.forEach((d,i)=>{const[cle,c,f]=cat(cats[i]);d.mc.color.set(c);d.me.color.set(c);d.mf.color.set(f);d.objet.clear();(OBJETS[cle]||OBJETS.perso)(d.objet);d.ouvert=0;d.piv.rotation.y=0;d.zoom=1;d.v.visible=false;
+    regler(cats,noms=cats){nom=cats.join();l.forEach((d,i)=>{const[cle,c,f]=cat(cats[i]);d.mc.color.set(c);d.me.color.set(c);d.mf.color.set(f);if(d.illustration)illustrer(d.illustration,cle);else{d.objet.clear();(OBJETS[cle]||OBJETS.perso)(d.objet)}d.ouvert=0;d.piv.rotation.y=0;d.zoom=1;d.v.visible=false;
       const g=d.tex.ctx;g.clearRect(0,0,1020,230);let t=138;do{g.font=`${t}px "Titan One"`;t-=4}while(g.measureText(noms[i]).width>940);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=t*.2;g.strokeStyle='#2a1538';g.strokeText(noms[i],510,122);g.fillStyle='#fff';g.fillText(noms[i],510,122);d.tex.needsUpdate=true})},
     // Quand quelqu’un impose sa porte, les autres sont condamnées
     condamner(i){l.forEach((d,k)=>{if(k!==i){d.v.visible=true;d.t=0}})},
