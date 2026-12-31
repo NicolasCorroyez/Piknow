@@ -2,6 +2,11 @@
 import {randomUUID} from 'node:crypto';
 export const CHARS=['pistache','zinzin','comete','dusty','rita','palourde','boulon','marcel'];
 export const POUVOIRS=['gel','gluant','lettres','bombes','grignoteurs','cadenas'];
+const questionTele = {
+  id: 'apercu-amelie', cat: 'Cinéma', dec: '2000', niveau: 1,
+  question: 'Dans Le Fabuleux Destin d’Amélie Poulain, l’héroïne travaille au Café des Deux Moulins et décide de changer en secret la vie des gens qui l’entourent. Dans quelle ville se déroule cette histoire ?',
+  reponses: ['Marseille', 'Lyon', 'Paris', 'Bordeaux'], ok: 2
+};
 export const DUREES={intro:4000,vote:12000,constat:5000,constatCourt:2500,porte:5400,egalite:1800,pouvoir:14000,attaque:1600,parAttaque:1000,lecture:2500,question:20000,resultat:7000,
   defiintro:6000,defi:45000,defiresultat:8000,finaleintro:7500,fquestion:10000,fresultat:4800,podium:15000};
 export const DECENNIES=['90','2000','2010','2020'];
@@ -89,7 +94,9 @@ export class Game{
   thaw(){if(this.paused){this.fin=this.now()+this.reste;this.reste=null}}
 
   // ─── Déroulé ───
-  to(phase,d=this.dur[phase]){this.phase=phase;this.reste=null;this.d=d??null;this.fin=d?this.now()+d:null;this.onChange()}
+  to(phase,d=this.dur[phase]){
+    if(this.q?.id===questionTele.id && phase==='question')d=10000;
+    this.phase=phase;this.reste=null;this.d=d??null;this.fin=d?this.now()+d:null;this.onChange()}
   next(){switch(this.phase){
     case'intro':return this.ouvrirManche();
     case'vote':this.to('constat');return this.duree(this.list().some(p=>p.online&&this.peutImposer(p))?this.dur.constat:this.dur.constatCourt);
@@ -113,7 +120,8 @@ export class Game{
   voteTheme(){this.neuf();this.num++;this.q=null;this.v={type:'theme',cats:this.bank.proposer(this.dec,this.joues,this.regl.sans),gagnant:null,egalite:null,impose:null};this.to('vote')}
   trancher(){const v=this.v,c=this.compte(),max=Math.max(...c),ex=c.map((_,i)=>i).filter(i=>c[i]===max);
     if(v.impose)v.gagnant=v.impose.i;else{v.gagnant=ex[Math.random()*ex.length|0];v.egalite=ex.length>1?ex:null}
-    const choix=v.cats[v.gagnant];if(v.type==='decennie')this.dec=choix;else{this.joues.push(choix);this.q=this.bank.pick(this.dec,choix,this.niveau())}
+    const choix=v.cats[v.gagnant];if(v.type==='decennie')this.dec=choix;else{this.joues.push(choix);this.q=process.env.PIKNOW_TEST_TV==='1' && this.manche===1 && this.num===1
+      ? {...questionTele} : this.bank.pick(this.dec,choix,this.niveau())}
     this.to('porte',this.dur.porte+(v.egalite?this.dur.egalite:0))}
   niveau(){const i=this.finale?this.fi:this.num,n=this.finale?EN_FINALE[i-1]??ENSUITE[i%3]:COURBES[this.regl.format][this.manche-1]?.[i-1]??2,k={doux:-1,normal:0,corse:1}[this.regl.niveau];return Math.max(1,Math.min(3,n+(i%2?k:0)))}
   // Le coup de pouce : à partir de la 2e manche, le dernier tiers du classement passe en turbo s’il est vraiment distancé
