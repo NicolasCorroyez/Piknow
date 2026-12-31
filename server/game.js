@@ -3,6 +3,11 @@ import {randomUUID} from 'node:crypto';
 import {relever, decerner} from './prix.js';
 export const CHARS=['pistache','zinzin','comete','dusty','rita','palourde','boulon','marcel'];
 export const POUVOIRS=['gel','gluant','lettres','bombes','grignoteurs','cadenas'];
+const questionTele = {
+  id: 'apercu-amelie', cat: 'Cinéma', dec: '2000', niveau: 1,
+  question: 'Dans Le Fabuleux Destin d’Amélie Poulain, l’héroïne travaille au Café des Deux Moulins et décide de changer en secret la vie des gens qui l’entourent. Dans quelle ville se déroule cette histoire ?',
+  reponses: ['Marseille', 'Lyon', 'Paris', 'Bordeaux'], ok: 2
+};
 export const DUREES={intro:4000,vote:12000,constat:5000,constatCourt:2500,porte:5400,egalite:1800,pouvoir:14000,attaque:1600,parAttaque:1000,lecture:2500,question:20000,resultat:7000,
   classement:15000,defiintro:6000,defi:45000,defiresultat:8000,finaleintro:7500,fquestion:10000,fresultat:4800,podium:15000};
 export const DECENNIES=['90','2000','2010','2020'];
@@ -16,10 +21,12 @@ const cle=n=>n.toLocaleLowerCase('fr');
 const melange=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const VIDE=()=>({choice:null,gain:0,ok:null,t:0,avance:0,vote:null,main:null,elan:false,attaque:null,effets:[],defi:null});
 
+const MARGE_RESEAU_MS=500;
+
 export class Game{
   constructor({bank,defis,now=Date.now,dur=DUREES,onChange=()=>{}}){
-    Object.assign(this,{bank,defis,now,dur,onChange,phase:'lobby',players:new Map(),hostId:null,fin:null,reste:null,d:null,regl:{...REGLAGES}});this.zero()}
-  zero(){Object.assign(this,{historique:[],prix:null,precedent:null,derniers:[],manche:0,num:0,n:0,q:null,v:null,dec:null,cats:[],attaques:[],defi:null,types:null,finale:false,fi:0,vainqueur:null});
+    Object.assign(this,{bank,defis,now,dur:{observation:5000,placement:2000,...dur},onChange,phase:'lobby',players:new Map(),hostId:null,fin:null,reste:null,d:null,regl:{...REGLAGES}});this.zero()}
+  zero(){Object.assign(this,{manche:0,num:0,n:0,q:null,v:null,dec:null,cats:[],attaques:[],defi:null,types:null,finale:false,fi:0,vainqueur:null});
     for(const p of this.players.values())Object.assign(p,VIDE(),{score:0,imposeFait:false,turbo:false,marche:1})}
   get paused(){return this.reste!==null}
   get enJeu(){return!['lobby','fin'].includes(this.phase)}
@@ -73,10 +80,13 @@ export class Game{
   attaquer(id,k,cible,n){const p=this.peut(id,'pouvoir',n);if(!p||p.attaque||!p.main)return;
     if(k===null)p.attaque={k:null};else{if(!p.main.includes(k)||cible===id||!this.players.has(cible))return;p.attaque={k,cible}}
     this.checkAll();this.onChange()}
-  answer(id,i,n){const p=this.peut(id,'question',n);if(!p||p.choice!==null||!Number.isInteger(i)||i<0||i>3)return;
-    const r=Math.max(0,Math.min(1,(this.fin-this.now())/this.d));p.t=this.now();
-    p.tempsReponse=Math.round((1-r)*this.d);p.dureeQuestion=this.d;
-    p.derniereSeconde=this.fin-this.now()<=1000;p.gainPossible=Math.round((500+r*500)*(p.turbo?1.5:1)/5)*5;
+  answer(id,i,n,elapsedMs){const p=this.peut(id,'question',n);if(!p||p.choice!==null||!Number.isInteger(i)||i<0||i>3)return;
+    const recu=this.d+this.now()-this.fin;
+    if(elapsedMs!==undefined&&(!Number.isInteger(elapsedMs)||elapsedMs<0||elapsedMs>this.d))return;
+    if(recu>this.d+(elapsedMs===undefined?0:MARGE_RESEAU_MS))return;
+    // Le téléphone peut compenser au maximum un aller-retour de 500 ms.
+    p.t=Math.max(0,recu-MARGE_RESEAU_MS,Math.min(recu,elapsedMs??recu));
+    const r=Math.max(0,1-p.t/this.d);
     p.choice=i;p.ok=i===this.q.ok;p.gain=p.ok&&!this.finale?Math.round((500+r*500)*(p.turbo?1.5:1)/5)*5:0;this.checkAll();this.onChange()}
   relier(id,g,d,n){const p=this.peut(id,'defi',n),f=p?.defi;if(!f||this.defi.type!=='relier'||f.fini||![g,d].every(x=>Number.isInteger(x)&&x>=0&&x<6)||g in f.faits||Object.values(f.faits).includes(d))return;
     const ok=this.defi.sol[g]===d;if(ok){f.faits[g]=d;f.bons++}this.compter(p,ok,{g,d})}
@@ -92,14 +102,18 @@ export class Game{
   thaw(){if(this.paused){this.fin=this.now()+this.reste;this.reste=null}}
 
   // ─── Déroulé ───
-  to(phase,d=this.dur[phase]){this.phase=phase;this.reste=null;this.d=d??null;this.fin=d?this.now()+d:null;this.onChange()}
+  to(phase,d=this.dur[phase]){
+    if(this.q?.id===questionTele.id && phase==='question')d=10000;
+    this.phase=phase;this.reste=null;this.d=d??null;this.fin=d?this.now()+d:null;this.onChange()}
   next(){switch(this.phase){
     case'intro':return this.ouvrirManche();
     case'vote':this.to('constat');return this.duree(this.list().some(p=>p.online&&this.peutImposer(p))?this.dur.constat:this.dur.constatCourt);
     case'constat':return this.trancher();
-    case'porte':return this.v.type==='decennie'?this.voteTheme():this.avecPouvoirs()?this.distribuer():this.to('lecture');
+    case'porte':return this.v.type==='decennie'?this.voteTheme():this.collectif()?this.to(this.num===this.format.questions?'observation':'lecture'):this.avecPouvoirs()?this.distribuer():this.to('lecture');
     case'pouvoir':return this.lancer();
     case'attaque':return this.poser();
+    case'observation':return this.to('placement');
+    case'placement':
     case'lecture':return this.to('question');
     case'question':return this.corriger();
     case'resultat':return this.finale?this.suiteFinale():this.num<this.format.questions?this.voteTheme():this.regl.defis&&this.manche<=this.format.defis?this.nouveauDefi():this.finManche();
@@ -113,11 +127,12 @@ export class Game{
   finManche(){this.defi=null;this.to('classement')}
   neuf(){this.n++;this.attaques=[];for(const p of this.list())Object.assign(p,VIDE())}
   // Chaque manche commence par le choix d’une décennie
-  ouvrirManche(){this.historique=[];this.prix=null;this.neuf();this.manche++;this.num=0;this.q=null;this.dec=null;this.joues=[];this.coupDePouce();this.v={type:'decennie',cats:[...DECENNIES],gagnant:null,egalite:null,impose:null};this.to('vote')}
+  ouvrirManche(){this.neuf();this.manche++;if(this.manche===2)this.geste=melange(['Moufle · Serre les doigts pour répondre.','Main opposée · Utilise ta main la moins habile.','Petit doigt · Réponds avec ton auriculaire.'])[0];this.num=0;this.q=null;this.dec=null;this.joues=[];this.coupDePouce();this.v={type:'decennie',cats:[...DECENNIES],gagnant:null,egalite:null,impose:null};this.to('vote')}
   voteTheme(){this.neuf();this.num++;this.q=null;this.v={type:'theme',cats:this.bank.proposer(this.dec,this.joues,this.regl.sans),gagnant:null,egalite:null,impose:null};this.to('vote')}
   trancher(){const v=this.v,c=this.compte(),max=Math.max(...c),ex=c.map((_,i)=>i).filter(i=>c[i]===max);
     if(v.impose)v.gagnant=v.impose.i;else{v.gagnant=ex[Math.random()*ex.length|0];v.egalite=ex.length>1?ex:null}
-    const choix=v.cats[v.gagnant];if(v.type==='decennie')this.dec=choix;else{this.joues.push(choix);this.q=this.bank.pick(this.dec,choix,this.niveau())}
+    const choix=v.cats[v.gagnant];if(v.type==='decennie')this.dec=choix;else{this.joues.push(choix);this.q=process.env.PIKNOW_TEST_TV==='1' && this.manche===1 && this.num===1
+      ? {...questionTele} : this.bank.pick(this.dec,choix,this.niveau())}
     this.to('porte',this.dur.porte+(v.egalite?this.dur.egalite:0))}
   niveau(){const i=this.finale?this.fi:this.num,n=this.finale?EN_FINALE[i-1]??ENSUITE[i%3]:COURBES[this.regl.format][this.manche-1]?.[i-1]??2,k={doux:-1,normal:0,corse:1}[this.regl.niveau];return Math.max(1,Math.min(3,n+(i%2?k:0)))}
   // Le coup de pouce : à partir de la 2e manche, le dernier tiers du classement passe en turbo s’il est vraiment distancé
@@ -126,6 +141,7 @@ export class Game{
   enElan(p){return this.regl.turbo&&this.finale&&Math.max(...this.list().map(x=>x.marche))-p.marche>=3}
 
   // ─── Pouvoirs ───
+  collectif(){return this.manche===2&&!this.finale&&this.regl.pouvoirs!=='aucun'}
   avecPouvoirs(){const r=this.regl.pouvoirs;if(r==='aucun'||this.players.size<2)return false;
     return this.finale?this.fi%3===2:r==='tous'||this.num===this.format.questions}
   distribuer(){for(const p of this.list()){p.main=melange(POUVOIRS).slice(0,p.turbo||this.enElan(p)?3:2);p.attaque=null;p.effets=[]}this.to('pouvoir')}
@@ -158,7 +174,8 @@ export class Game{
   update(){
     const h=this.players.get(this.hostId);
     if(h&&!h.online&&this.now()-h.offAt>10000&&this.humains().some(p=>p.online)){this.pickHost();this.onChange()}
-    if(this.fin!==null&&this.now()>=this.fin)this.next()}
+    const marge=this.phase==='question'&&this.list().some(p=>p.online&&p.choice===null)?MARGE_RESEAU_MS:0;
+    if(this.fin!==null&&this.now()>=this.fin+marge)this.next()}
 
   // ─── Classement ───
   parScore(p){return 1+this.list().filter(x=>x.score>p.score).length}
@@ -167,15 +184,16 @@ export class Game{
 
   // ─── Ce que voient la télé et les téléphones ───
   // La bonne réponse, les votes et les solutions ne sortent d'ici qu'au bon moment.
-  question(){if(!this.n||['lobby','intro','classement','podium','fin','defiintro','defi','defiresultat','finaleintro'].includes(this.phase))return null;const F=this.format,secret=['vote','constat','porte','pouvoir','attaque'].includes(this.phase);
+  question(){if(!this.n||['lobby','intro','podium','fin','defiintro','defi','defiresultat','finaleintro'].includes(this.phase))return null;const F=this.format,secret=['vote','constat','porte','pouvoir','attaque','observation','placement'].includes(this.phase);
     const q={n:this.n,manche:this.manche,manches:F.manches,num:this.num,total:F.questions,finale:this.finale,fi:this.fi,dec:this.finale?this.q?.dec:this.dec,cat:['vote','constat'].includes(this.phase)?null:this.q?.cat??null,niveau:this.q?.niveau??null};
-    if(!secret)q.texte=this.q.question;if(['question','resultat'].includes(this.phase))q.reponses=this.q.reponses;if(this.phase==='resultat')q.ok=this.q.ok;return q}
+    if(this.collectif()){q.aveugle=this.num===F.questions;q.consigne=q.aveugle?'À l’aveugle':this.geste}
+    if(!secret)q.texte=this.q.question;if(['observation','placement','question','resultat'].includes(this.phase))q.reponses=this.q.reponses;if(this.phase==='resultat')q.ok=this.q.ok;return q}
   vueDefi(){const d=this.defi;if(!d)return null;const{sol,...v}=d;return{...v,n:this.n,...(this.phase==='defiresultat'&&{sol})}}
   base(){return{phase:this.phase,paused:this.paused,left:this.paused?this.reste:this.fin===null?null:Math.max(0,this.fin-this.now()),dur:this.d,q:this.question(),defi:this.vueDefi(),finale:this.finale,regl:this.regl,
     v:['vote','constat','porte'].includes(this.phase)?this.v:null}}
   montreGains(){return['resultat','defiresultat'].includes(this.phase)}
-  tvView(){const b=this.base();if(b.q&&this.phase==='question')delete b.q.reponses; // la télé ne montre pas les réponses pendant qu’on joue
-    return{t:'tv',...b,manche:this.manche,prix:this.phase==='defiresultat'||(this.phase==='resultat'&&!this.finale&&!(this.regl.defis&&this.manche<=this.format.defis))?this.prix:null,attaques:this.attaques,vainqueur:['podium','fin'].includes(this.phase)?this.vainqueur:null,
+  tvView(){const b=this.base();if(b.q&&['observation','placement','question'].includes(this.phase))delete b.q.reponses; // la télé ne montre pas les réponses pendant qu’on joue
+    return{t:'tv',...b,attaques:this.attaques,vainqueur:['podium','fin'].includes(this.phase)?this.vainqueur:null,
     players:this.list().map(p=>({id:p.id,name:p.name,char:p.char,score:p.score,online:p.online,photoV:p.photoV,host:p.id===this.hostId,bot:!!p.bot,pret:this.pret(p),rank:this.rank(p),marche:p.marche,effets:p.effets,
       turbo:this.finale?this.phase==='resultat'?p.elan:this.enElan(p):p.turbo,vote:['constat','porte'].includes(this.phase)?p.vote:null,...(this.phase==='defi'&&p.defi&&{bons:p.defi.bons,coups:p.defi.coups}),...(this.montreGains()&&{choice:p.choice,gain:p.gain,ok:p.ok,avance:p.avance})}))}}
   phoneView(p){const cache=this.phase==='podium',v={t:'phone',...this.base(),taken:this.list().map(x=>x.char),complet:this.players.size>=MAX};

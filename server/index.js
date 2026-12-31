@@ -54,7 +54,7 @@ export async function demarrer({port=3000,dur=DUREES,memo=join(RACINE,'.question
         case'join':{if(!phones.has(ws)||p)break;const r=game.join(m.name,m.char);if(r.error)envoie(ws,{t:'erreur',texte:r.error,champ:r.champ});else{phones.set(ws,r.player.id);envoie(ws,{t:'token',token:r.player.token});voir(ws)}break}
         case'photo':{if(!p||typeof m.data!=='string')break;const b=Buffer.from(m.data.replace(/^data:image\/jpeg;base64,/,''),'base64');
           if(b.length>1000&&b[0]===0xff&&b[1]===0xd8&&b[2]===0xff)game.setPhoto(p.id,b);else envoie(ws,{t:'erreur',texte:'Photo illisible, réessaie.',champ:'photo'});break}
-        case'answer':if(p)game.answer(p.id,m.i,m.n);break;
+        case'answer':if(p)game.answer(p.id,m.i,m.n,m.elapsedMs);break;
         case'vote':if(p)game.voter(p.id,m.i,m.n);break;
         case'imposer':if(p)game.imposer(p.id,m.n);break;
         case'robot':if(chef&&!game.enJeu){if(NIVEAUX[m.niveau])for(const x of game.list())if(x.bot)x.bot=m.niveau;ajouter(game,m.niveau)}break;

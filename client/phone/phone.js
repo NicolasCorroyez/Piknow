@@ -14,7 +14,12 @@ const net=connecter({ouverture:()=>net.send({t:'hello',token:mem.token}),etat:(o
     if(m.t==='token'){mem.token=m.token;selfie='propose';sorti=false}
     else if(m.t==='oublie'){mem.token=null;selfie=null;img=null;etape='nom';sorti=!!m.sorti;cle='';D.open&&D.close()}
     else if(m.t==='erreur'){erreur=m.texte;if(m.champ==='nom')etape='nom';if(m.champ==='perso')etape='perso';if(m.champ==='photo')selfie='propose';cle='';rendre()}
-    else if(m.t==='phone'){S=m;fin=m.left===null?0:performance.now()+m.left;rendre()}}});
+    else if(m.t==='phone'){
+      const memeQuestion=m.phase==='question'&&S?.phase==='question'&&S.q.n===m.q.n&&!S.paused&&!m.paused;
+      S=m;
+      rendre();
+      if(!memeQuestion)fin=m.left===null?0:performance.now()+m.left;
+    }}});
 
 const ecran=(k,f,centre)=>{if(cle===k)return false;cle=k;E.className=centre?'centre':'';E.replaceChildren(...f().filter(Boolean));E.scrollTop=0;return true};
 const couleurs=c=>['--f1','--f2','--f3'].forEach((v,i)=>document.body.style.setProperty(v,(c||['#1fbdb4','#37cfc2','#0d8a94'])[i]));
@@ -28,7 +33,8 @@ function rendre(){if(!S)return;const me=S.me;$('#tete').hidden=!me;couleurs(me&&
   if(selfie&&['lobby','fin'].includes(S.phase))return selfie==='cadre'?cadrer():proposer();
   if(selfie)selfie=null;
   if(S.paused)return ecran('pause',()=>[carte('Pause','La partie reprend bientôt.')],true);
-  ({lobby:salon,fin:final,vote:vote,constat:constat,porte:porte,pouvoir:pouvoir,question:question,resultat:resultat,defiintro:defiIntro,defi:defi,defiresultat:defiResultat,classement:()=>ecran('classement',()=>[carte('Classement de la manche','Regarde la télé !')],true),podium:podium}[S.phase]||regarde)()}
+  if(S.q?.aveugle&&['observation','placement','question'].includes(S.phase))return aveugle();
+  ({lobby:salon,fin:final,vote:vote,constat:constat,porte:porte,pouvoir:pouvoir,question:question,resultat:resultat,defiintro:defiIntro,defi:defi,defiresultat:defiResultat,podium:podium}[S.phase]||regarde)()}
 const carte=(t,...x)=>h('div',{className:'carte'},h('h1',{},t),x.map(y=>typeof y==='string'?h('p',{},y):y));
 
 // ─── Inscription ───
@@ -95,7 +101,22 @@ function constat(){const m=S.me,v=S.v,n=S.q.n;
 const imposer=n=>{vibre([60,30,120]);net.send({t:'imposer',n});const b=$('#impose');if(b)b.disabled=true};
 const porte=()=>{const v=S.v;ecran('porte'+S.q.n,()=>[h('div',{id:'portes',className:'une'},boutonPorte(v,v.gagnant,{disabled:true})),carte(v.impose?`${v.impose.id===S.me.id?'Tu imposes':v.impose.par+' impose'} : ${nomPorte(v,v.gagnant)}`:`${nomPorte(v,v.gagnant)} !`,'Regarde la télé !')],true)};
 let nettoie=null;const nettoyer=()=>{nettoie?.();nettoie=null};
-function question(){const m=S.me,q=S.q;if(ecran('q'+q.n,()=>[h('div',{id:'chrono'},h('i')),h('div',{className:'carte q'},h('p',{},`${q.cat}${q.dec?`, années ${q.dec}`:''} ${etoiles(q.niveau)}`),h('h1',{},q.texte)),h('div',{id:'reps'},q.reponses.map((r,i)=>h('button',{type:'button',...touche(()=>{if($('#reps').classList.contains('fait')||!net.send({t:'answer',i,n:q.n}))return;vibre(35);marque(i)})},h('b',{},'ABCD'[i]),h('span',{},r)))),h('p',{id:'etat'},[...new Set(m.effets.map(e=>e.par))].length?`Attaque de ${[...new Set(m.effets.map(e=>e.par))].join(' et ')} !`:' ')])){vibre(m.effets.length?[60,40,60]:15);nettoyer();
+function aveugle(){
+  const q=S.q,ouverte=S.phase==='question';
+  ecran('aveugle'+q.n,()=>[
+    h('div',{id:'chrono'},h('i')),
+    h('strong',{id:'signal'}),
+    h('div',{id:'reps',className:'aveugle'},q.reponses.map((texte,i)=>
+      h('button',{type:'button',...touche(()=>{
+        if(S.phase==='question'&&!$('#reps').classList.contains('fait')&&net.send({t:'answer',i,n:q.n}))marque(i)
+      })},h('span',{},texte)))),
+    h('p',{id:'etat'},' ')
+  ]);
+  $('#signal').textContent={observation:'Mémorise les quatre cases !',placement:'Téléphone derrière la tête !',question:'Top !'}[S.phase];
+  for(const bouton of $('#reps').children)bouton.disabled=!ouverte;
+  if(S.me.choice!==null)marque(S.me.choice)
+}
+function question(){const m=S.me,q=S.q;if(ecran('q'+q.n,()=>[h('div',{id:'chrono'},h('i')),h('div',{className:'carte q'},h('p',{},`${q.cat}${q.dec?`, années ${q.dec}`:''} ${etoiles(q.niveau)}`),h('h1',{},q.texte),q.consigne&&h('p',{},q.consigne)),h('div',{id:'reps'},q.reponses.map((r,i)=>h('button',{type:'button',...touche(()=>{if($('#reps').classList.contains('fait')||!net.send({t:'answer',i,n:q.n}))return;vibre(35);marque(i)})},h('b',{},'ABCD'[i]),h('span',{},r)))),h('p',{id:'etat'},[...new Set(m.effets.map(e=>e.par))].length?`Attaque de ${[...new Set(m.effets.map(e=>e.par))].join(' et ')} !`:' ')])){vibre(m.effets.length?[60,40,60]:15);nettoyer();
     const reste=(q.finale?5000:10000)-(S.dur-S.left);if(m.choice===null&&m.effets.length&&reste>300)requestAnimationFrame(()=>{if(cle==='q'+q.n)nettoie=poser($('#reps'),m.effets,reste,vibre)})}
   if(m.choice!==null)marque(m.choice)}
 function marque(i){nettoyer();$('#reps').classList.add('fait');[...$('#reps').children].forEach((b,k)=>b.classList.toggle('moi',k===i));$('#etat').textContent='Réponse envoyée. Regarde la télé\u00a0!'}
