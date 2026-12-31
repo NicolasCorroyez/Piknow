@@ -1,3 +1,4 @@
+import {SONDAGES} from './sondages.js';
 // Règles du jeu. Le serveur décide de tout : ce fichier ne connaît ni le réseau ni l'affichage.
 import {randomUUID} from 'node:crypto';
 export const CHARS=['pistache','zinzin','comete','dusty','rita','palourde','boulon','marcel'];
@@ -18,7 +19,7 @@ const VIDE=()=>({choice:null,gain:0,ok:null,t:0,avance:0,vote:null,main:null,ela
 export class Game{
   constructor({bank,defis,now=Date.now,dur=DUREES,onChange=()=>{}}){
     Object.assign(this,{bank,defis,now,dur,onChange,phase:'lobby',players:new Map(),hostId:null,fin:null,reste:null,d:null,regl:{...REGLAGES}});this.zero()}
-  zero(){Object.assign(this,{manche:0,num:0,n:0,q:null,v:null,dec:null,cats:[],attaques:[],defi:null,types:null,finale:false,fi:0,vainqueur:null});
+  zero(){this.debutSondages=null;this.tourSondage=0;this.votesSalon=new Map();Object.assign(this,{manche:0,num:0,n:0,q:null,v:null,dec:null,cats:[],attaques:[],defi:null,types:null,finale:false,fi:0,vainqueur:null});
     for(const p of this.players.values())Object.assign(p,VIDE(),{score:0,imposeFait:false,turbo:false,marche:1})}
   get paused(){return this.reste!==null}
   get enJeu(){return!['lobby','fin'].includes(this.phase)}
@@ -37,7 +38,7 @@ export class Game{
     if(this.list().some(p=>cle(p.name)===cle(name)))return{error:'Ce pseudo est déjà pris.',champ:'nom'};
     if(this.list().some(p=>p.char===char))return{error:'Ce personnage vient d’être pris.',champ:'perso'};
     const p={id:randomUUID().slice(0,8),token:randomUUID(),name,char,online:true,offAt:0,photo:null,photoV:0,score:0,imposeFait:false,turbo:false,marche:1,bot,...VIDE()};
-    this.players.set(p.id,p);if(!bot)this.hostId??=p.id;if(this.phase==='defi')p.defi=this.feuille();this.onChange();return{player:p}}
+    this.players.set(p.id,p);if(!bot&&this.phase==='lobby'&&this.debutSondages===null)this.debutSondages=this.now();if(!bot)this.hostId??=p.id;if(this.phase==='defi')p.defi=this.feuille();this.onChange();return{player:p}}
   setPhoto(id,buf){const p=this.players.get(id);if(p){p.photo=buf;p.photoV++;this.onChange()}}
   remove(id){if(!this.players.delete(id))return;if(this.hostId===id)this.pickHost();if(!this.players.size||this.enJeu&&!this.humains().length)this.lobby();else this.checkAll();this.onChange()}
   setOnline(id,on){const p=this.players.get(id);if(!p||p.online===on)return;p.online=on;p.offAt=on?0:this.now();
@@ -59,7 +60,7 @@ export class Game{
   skip(by){if(this.chef(by)&&this.enJeu){this.reste=null;this.next()}}
   stop(by){if(this.chef(by))this.lobby()}
   kick(by,id){if(this.chef(by)&&id!==by)this.remove(id)}
-  lobby(){this.reste=null;this.zero();this.to('lobby')}
+  lobby(){this.reste=null;this.zero();this.to('lobby');if(this.humains().length)this.debutSondages=this.now()}
 
   // ─── Actions des joueurs ───
   peut(id,phase,n){const p=this.players.get(id);return p&&this.phase===phase&&!this.paused&&n===this.n?p:null}
@@ -145,7 +146,18 @@ export class Game{
   questionFinale(){this.neuf();this.fi++;this.q=this.bank.hasard(this.niveau(),this.cats,this.regl.sans);this.cats=[...this.cats,this.q.cat].slice(-4);
     if(this.avecPouvoirs())return this.distribuer();this.poser()}
   suiteFinale(){if(!this.vainqueur&&this.fi<PLAFOND)return this.questionFinale();const n=this.players.size;this.to('podium',this.dur.podium*(n>2?1:n===2?.8133:.62))}
+  actualiserSondage(){
+    if(this.phase!=='lobby'||this.debutSondages===null)return;
+    const tour=Math.floor((this.now()-this.debutSondages)/10000);
+    if(tour!==this.tourSondage){this.tourSondage=tour;this.votesSalon.clear();this.onChange()}
+  }
+  voterSalon(id,cle,choix){
+    this.actualiserSondage();
+    if(this.phase!=='lobby'||!this.players.has(id)||cle!==this.debutSondages+10000*this.tourSondage||![0,1].includes(choix))return;
+    if(this.votesSalon.get(id)!==choix){this.votesSalon.set(id,choix);this.onChange()}
+  }
   update(){
+    this.actualiserSondage();
     const h=this.players.get(this.hostId);
     if(h&&!h.online&&this.now()-h.offAt>10000&&this.humains().some(p=>p.online)){this.pickHost();this.onChange()}
     if(this.fin!==null&&this.now()>=this.fin)this.next()}
@@ -169,6 +181,11 @@ export class Game{
     players:this.list().map(p=>({id:p.id,name:p.name,char:p.char,score:p.score,online:p.online,photoV:p.photoV,host:p.id===this.hostId,bot:!!p.bot,pret:this.pret(p),rank:this.rank(p),marche:p.marche,effets:p.effets,
       turbo:this.finale?this.phase==='resultat'?p.elan:this.enElan(p):p.turbo,vote:['constat','porte'].includes(this.phase)?p.vote:null,...(this.phase==='defi'&&p.defi&&{bons:p.defi.bons,coups:p.defi.coups}),...(this.montreGains()&&{choice:p.choice,gain:p.gain,ok:p.ok,avance:p.avance})}))}}
   phoneView(p){const cache=this.phase==='podium',v={t:'phone',...this.base(),taken:this.list().map(x=>x.char),complet:this.players.size>=MAX};
+    if(p&&this.phase==='lobby'&&this.debutSondages!==null){
+      const totaux=[0,0];
+      for(const [id,choix] of this.votesSalon)if(this.players.has(id))totaux[choix]++;
+      v.sondage={cle:this.debutSondages+10000*this.tourSondage,options:SONDAGES[this.tourSondage%SONDAGES.length],totaux,choix:this.votesSalon.get(p.id)??null};
+    }
     if(p){v.hote=this.hostId;v.me={id:p.id,name:p.name,char:p.char,score:p.score,photoV:p.photoV,host:p.id===this.hostId,choice:p.choice,vote:p.vote,impose:!p.imposeFait,peutImposer:this.peutImposer(p),turbo:this.finale?this.phase==='resultat'?p.elan:this.enElan(p):p.turbo,main:p.main,attaque:p.attaque,effets:p.effets,defi:p.defi,marche:p.marche,
         rank:cache?null:this.rank(p),...(this.montreGains()&&{gain:p.gain,ok:p.ok,avance:p.avance})};
       v.players=this.list().map(x=>({id:x.id,name:x.name,char:x.char,bot:x.bot,online:x.online,score:x.score,marche:x.marche,rank:cache?null:this.rank(x)}));
