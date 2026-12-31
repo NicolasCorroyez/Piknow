@@ -78,3 +78,28 @@ test('questions fournies : 4 décennies, 8 thèmes, 3 niveaux partout, sans rép
   for(let i=0;i<50;i++){const l=b.proposer('2010',['Sport','Musique'],['Cinéma']);assert.equal(new Set(l).size,3);assert.ok(!l.some(c=>['Sport','Musique','Cinéma'].includes(c)))}const f=b.hasard(2,['Sport']);assert.notEqual(f.cat,'Sport')});
 test('perso.json : sans décennie, ses questions sont proposées partout',()=>{const d=mkdtempSync(join(tmpdir(),'gm-'));writeFileSync(join(d,'p.json'),JSON.stringify({categorie:'Entre nous',questions:[{question:'Qui ?',reponses:['a','b','c','d'],bonne:1}]}));writeFileSync(join(d,'x.json'),JSON.stringify({decennie:'1990',questions:[{theme:'T',question:'?',reponses:['a','b','c','d'],bonne:1}]}));const r=charger(d);assert.equal(r.erreurs.length,1);const b=new Bank(r.bank);for(const x of['90','2020'])assert.equal(b.pick(x,'Entre nous',1).question,'Qui ?')});
 test('défis fournis : valides et solutions justes',()=>{const d=chargerDefis(join(RACINE,'defis'));assert.deepEqual(d.erreurs,[]);for(let i=0;i<40;i++){const r=d.relier(),o=d.paires.find(x=>x.titre===r.titre);r.gauche.forEach((g,k)=>assert.equal(r.droite[r.sol[k]],o.paires.find(p=>p[0]===g)[1]));const t=d.trier(),u=d.tris.find(x=>x.titre===t.titre);assert.equal(t.elements.length,12);t.elements.forEach((e,k)=>assert.ok([u.gauche,u.droite][t.sol[k]].includes(e)))}});
+
+test('manche collective puis question à l’aveugle synchronisée',()=>{
+  const {g,j,start,jusqua,av}=partie(2,{format:'courte'});
+  start();
+  jusqua('observation');
+  assert.equal(g.manche,2);
+  assert.equal(g.num,3);
+  const cases=g.phoneView(j[0]).q.reponses;
+  assert.equal(cases.length,4);
+  for(const [phase,duree] of [['observation',5000],['placement',2000]]){
+    assert.equal(g.phase,phase);
+    assert.deepEqual(g.phoneView(j[1]).q.reponses,cases);
+    assert.equal(g.phoneView(j[0]).q.texte,undefined);
+    assert.equal(g.tvView().q.texte,undefined);
+    assert.equal(g.tvView().q.reponses,undefined);
+    g.answer(j[0].id,2,g.n);
+    assert.equal(j[0].choice,null);
+    av(duree);
+  }
+  assert.equal(g.phase,'question');
+  assert.equal(g.tvView().q.texte,'Q ?');
+  assert.deepEqual(g.phoneView(j[0]).q.reponses,cases);
+  g.answer(j[0].id,2,g.n);
+  assert.equal(j[0].gain,1000);
+});

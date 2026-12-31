@@ -76,7 +76,18 @@ function synchro(){let neuf;const ids=new Set(S.players.map(p=>p.id));for(const 
 
 // ─── Le présentateur ───
 // Ses répliques s’affichent dans une bulle. rire : avec un petit bruit comique
-function say(x,rire){const b=$('#bubble');b.hidden=!x||phase('fin');b.textContent=fr(x||'');if(x){host.anim='talk';parole=performance.now()+4200}if(!b.hidden&&rire)son.fx('pouet',{dans:.15})}
+function gesteAnimateur(){
+  if(S.paused)return 'sleep';
+  if(phase('lobby'))return 'wave';
+  if(phase('porte') && S.v?.egalite && !S.v.impose)return 'perdu';
+  if(phase('attaque'))return 'peur';
+  if(phase('resultat') && !S.finale){
+    if(S.players.every(p=>!p.ok))return 'perdu';
+    if(S.players.length>1 && S.players.every(p=>p.ok))return 'cheer';
+  }
+  return 'talk';
+}
+function say(x,rire){const b=$('#bubble');b.hidden=!x||phase('fin');b.textContent=fr(x||'');if(x){host.anim=gesteAnimateur();parole=performance.now()+4200}if(!b.hidden&&rire)son.fx('pouet',{dans:.15})}
 const meilleur=()=>[...S.players].sort((a,b)=>b.gain-a.gain)[0];
 
 // ─── Écrans ───
@@ -87,7 +98,7 @@ function banniere(x,petit,c=''){const b=$('#banner');b.className=c;b.replaceChil
 const nuit=on=>$('#nuit').classList.toggle('on',on);
 const plateauJeu=()=>{if(S.finale){vue=VUES.cote;P.ciel('finale');host.root.visible=false}else{vue=VUES.jeu;P.ciel('plateau');host.root.position.set(-9.1,0,2.4)}};
 const titreQ=q=>`${q.cat}${q.dec?`, années ${q.dec}`:''}  ${etoiles(q.niveau)}`;
-function quiz(){plateauJeu();montre('quiz');const q=S.q;txt('#quiz h1',fr(q.texte));txt('#quiz .cat',titreQ(q));txt('#quiz .aide',phase('question')?'Les réponses sont sur vos téléphones':q.finale?`Finale, question ${q.fi}`:`Question ${q.num} sur ${q.total}`);$('#quiz').className=S.phase+(q.finale?' cote':'');
+function quiz(){plateauJeu();montre('quiz');const q=S.q;txt('#quiz h1',fr(q.texte));txt('#quiz .cat',titreQ(q));txt('#quiz .aide',q.consigne|| (phase('question')?'Les réponses sont sur vos téléphones':q.finale?`Finale, question ${q.fi}`:`Question ${q.num} sur ${q.total}`));$('#quiz').className=S.phase+(q.finale?' cote':'');
   const A=$('#ans');if(!q.reponses){A.replaceChildren();return}
   if(A.childElementCount!==4||A.dataset.n!=q.n){A.dataset.n=q.n;A.replaceChildren(...q.reponses.map((r,i)=>{const b=el('div','rep a'+i);b.append(el('b','','ABCD'[i]),el('span','',fr(r)),el('em'));return b}))}
   if(S.phase==='resultat')[...A.children].forEach((b,i)=>{b.classList.add(i===q.ok?'good':'off');b.lastChild.replaceChildren(...S.players.filter(p=>p.choice===i).map(p=>{const s=el('u','',p.name);s.style.background=perso(p.char).c[2];return s}))})}
@@ -102,7 +113,7 @@ const ECRANS={
 
   // Pendant le vote, personne ne bouge : les choix restent secrets
   vote(){const v=S.v,q=S.q,dec=v.type==='decennie';D.regler(v.cats,v.cats.map((_,i)=>nomPorte(v,i)));vue=VUES.portes;host.root.position.set(dec?-11.4:-10.4,0,dec?-.6:1.2);P.ciel('violet');montre('banner','jauge');humeur(()=>'idle');son.musique('vote');
-    banniere(dec?'Choisissez une décennie':'Choisissez un thème',dec?`Manche ${q.manche} sur ${q.manches}`:`${annees(q.dec)}, question ${q.num} sur ${q.total}`);
+    banniere(dec&&q.consigne?'Manche collective':dec?'Choisissez une décennie':'Choisissez un thème',dec&&q.consigne?q.consigne:dec?`Manche ${q.manche} sur ${q.manches}`:`${annees(q.dec)}, question ${q.num} sur ${q.total}`);
     const turbos=dec?S.players.filter(p=>p.turbo):[];if(turbos.length){son.fx('turbo',{dans:.4});say(dire('turbo',turbos.map(p=>p.name).join(' et ')))}else say(dire(dec?'decennie':'theme'),true)},
   // On constate les votes : chacun court vers sa porte. C’est le seul moment où l’on peut imposer la sienne.
   constat(){if(!vu.vote)ECRANS.vote();montre('banner','jauge');banniere('Voici les votes !',S.dur>3500?'Tu veux imposer ta porte ? C’est maintenant, sur ton téléphone':'');say(dire('constat'));
@@ -118,17 +129,19 @@ const ECRANS={
   pouvoir(){plateauJeu();montre('banner','jauge');banniere('Choisissez un pouvoir',S.finale?`Finale, question ${S.q.fi}`:`${S.q.cat}, années ${S.q.dec}`,S.finale?'cote':'');$('#jauge').className=S.finale?'cote':'';humeur(()=>'idle');son.musique('vote');say(dire('pouvoir'),true)},
   attaque(){plateauJeu();montre('banner');banniere('Attention les têtes !','',S.finale?'cote':'');say(dire('attaque'));S.attaques.forEach((x,i)=>planifie(450+i*1000,()=>lancer(x)))},
 
+  observation(){plateauJeu();montre('banner');banniere('Mémorisez les quatre cases !','À l’aveugle · Regardez vos téléphones')},
+  placement(){montre('banner');banniere('Téléphones derrière la tête !','Attendez la cloche')},
   lecture(){quiz();humeur(()=>'idle');son.musique(null);son.fx('roulement',{a:[2.2]});say(dire(avant==='pouvoir'?'paix':'lecture'))},
   question(){quiz();humeur(()=>'idle');son.fx('cloche');seconde=99;if(S.finale){const z=S.players.filter(p=>p.effets.some(e=>e.par==='la pyramide'));z.forEach(p=>act(p.id).note={x:'2 malus !',c:'pouv',t:performance.now()+1800});if(z.length)son.fx(z[0].effets.at(-1).k,{dans:.35})}const v=()=>phase('question')&&!S.paused?1+(S.finale?.22:.65)*Math.max(0,1-reste()/S.dur)**1.5:1;S.finale?son.musique('finale',{vitesse:v}):son.musique('question',{vitesse:v});if(!S.finale)say(dire('question'))},
   resultat(){quiz();const bons=S.players.filter(p=>p.ok),n=S.players.length;
     if(S.finale){humeur(p=>p.ok?'idle':'sad');son.fx(bons.length?'bonne':'rate');S.players.forEach((p,i)=>{if(!p.avance)return;const a=act(p.id);for(let k=1;k<=p.avance;k++)planifie(900+i*170+(k-1)*620,()=>{const m=p.marche-p.avance+k;if(m<1||m>10)return;a.passager='hop';a.jusqua=performance.now()+430;sauter(a,PY.place(m,i,n),{arc:1.5,fini(){if(k===p.avance)fete(a,'cheer',1500)}});son.fx('marche',{a:[m-1]})})});
       return}
     son.musique('accueil',{delai:2.4});humeur(p=>p.ok?'cheer':'sad');son.fx(bons.length?'bonne':'rate');if(bons.length>1&&bons.length===n)son.fx('bravo',{dans:.5});if(bons.length)P.party(V(act(meilleur().id).pos.x,5,3),7);
-    say(!bons.length?dire('personne'):bons.length===n&&n>1?dire('tous'):dire('bien',meilleur().name))},
+    annonceResultat(!bons.length?dire('personne'):bons.length===n&&n>1?dire('tous'):dire('bien',meilleur().name))},
 
   defiintro(){defi();humeur(()=>'cheer');son.musique(null);son.fx('cloche');say(dire('defiintro'))},
   defi(){defi();humeur(()=>'idle');seconde=99;son.musique('defi');say(dire('defi'),true)},
-  defiresultat(){defi();son.musique('accueil',{delai:2});const m=meilleur();humeur(p=>p.gain&&p.gain===m.gain?'cheer':p.gain?'bravo':'sad');son.fx(m.gain?'bonne':'rate');say(m.gain?dire('defiresultat',m.name):dire('personne'))},
+  defiresultat(){defi();son.musique('accueil',{delai:2});const m=meilleur();humeur(p=>p.gain&&p.gain===m.gain?'cheer':p.gain?'bravo':'sad');son.fx(m.gain?'bonne':'rate');annonceResultat(m.gain?dire('defiresultat',m.name):dire('personne'))},
 
   finaleintro(){vue=VUES.pyramide;P.ciel('finale');montre('banner');banniere('La grande finale',S.regl.pouvoirs==='aucun'?'Le premier au sommet gagne !':'Dès la marche 5 : 2 malus à chaque question !');host.root.visible=false;humeur(()=>'idle');son.musique('finale');son.fx('fanfare');$('#bubble').hidden=true;
     [...S.players].sort((a,b)=>a.marche-b.marche).forEach((p,k)=>{const i=S.players.indexOf(p),a=act(p.id);a.pos=PY.place(1,i,S.players.length);for(let m=2;m<=p.marche;m++)planifie(1300+k*420+(m-2)*330,()=>{fete(a,'hop',320);sauter(a,PY.place(m,i,S.players.length),{dur:.32,arc:1.1});son.fx('marche',{a:[m-1]})})})},
@@ -151,8 +164,18 @@ const ECRANS={
 // ─── Réception ───
 const MODE={lobby:'plateau',intro:'plateau',vote:'portes',constat:'portes',porte:'portes',finaleintro:'pyramide',podium:'podium',fin:'podium'},modeDe=m=>MODE[m.phase]||(m.finale?'pyramide':'plateau'),cle=m=>m.phase+(m.q?.n??m.defi?.n??'');
 let avant=null,vu={},qrVu='';
+const tempsSondage=$('#temps-sondage');
+let finSondage=0;
 async function recevoir(m){const av=S;S=m;fin=m.left===null?null:performance.now()+m.left;son.volume(m.regl.volume);
   if(m.qr!==qrVu)$('#qr').innerHTML=qrVu=m.qr;txt('#lien',m.lien.replace('http://',''));
+  const sondage=$('#sondage');
+  sondage.hidden=!m.sondage;
+  if(m.sondage){
+    finSondage=performance.now()+m.resteSondage;
+    tempsSondage.max=m.dureeSondage;
+    tempsSondage.value=m.resteSondage;
+    sondage.querySelectorAll('p').forEach((p,i)=>{p.textContent=m.sondage[i]});
+  }
   const chef=m.players.find(p=>p.host)?.name;txt('#places',!m.players.length?'2 à 6 joueurs, sans application':(m.players.length<6?`${m.players.length} sur 6 joueurs.`:'Plateau complet !')+(chef?` ${chef} lance la partie.`:''));
   if(av?.paused!==m.paused){$('#pause').hidden=!m.paused;son.baisser(m.paused);if(m.paused)say(dire('pause'))}
   outils();
@@ -184,6 +207,7 @@ function bouge(a,dt){const m=a.mv;if(!m){if(a.but)a.pos.lerp(a.but,Math.min(1,dt
   if(m.t==='saut'){m.k=Math.min(1,m.k+dt/m.dur);a.pos.lerpVectors(m.de,m.to,m.k);a.pos.y+=Math.sin(m.k*Math.PI)*m.arc;if(m.k===1)fini()}
   if(m.t==='chute'){m.v+=dt*42;a.pos.y-=m.v*dt;if(a.pos.y<=m.to.y){if(m.v>5&&!m.reb){m.reb=1;m.v=-m.v*.28;a.pos.y=m.to.y+.01}else{a.pos.copy(m.to);fini()}}}}
 function loop(){const reel=clock.getDelta(),dt=Math.min(.05,reel);t+=dt;const now=performance.now();if(!S){P.rendu(t,dt,reel);return requestAnimationFrame(loop)}
+  if(S.sondage)tempsSondage.value=Math.max(0,finSondage-now);
   for(const a of acteurs.values()){if(!a.pos)continue;bouge(a,dt);a.g.position.set(a.pos.x,0,a.pos.z);a.h.root.position.copy(a.pos);a.h.root.scale.setScalar(a.ech);
     if(mode==='podium'&&a.r!==undefined&&!a.mv&&a.r<3){a.pos.set(ES.B[a.r].x,Math.max(-9,ES.sommet(a.r)),-.5);a.h.root.position.copy(a.pos)}
     if(a.spirale){const k=(now-a.spirale)/1250;a.h.root.rotation.y=k<1?(1-(1-k)**2)*Math.PI*6:0;if(k>=1)a.spirale=0}
@@ -196,7 +220,7 @@ function loop(){const reel=clock.getDelta(),dt=Math.min(.05,reel);t+=dt;const no
   if(mode==='podium'){ES.rendu(dt);const w=S.players.find(p=>p.rank===1),a=w&&act(w.id);if(ES.cour.visible&&a?.pos){ES.cour.t=Math.min(1,(ES.cour.t??1)+dt/.75);const k=ES.cour.t,b=k<.75?(1-(k/.75)**2)*7:Math.sin((k-.75)/.25*Math.PI)*.6;ES.cour.position.set(a.pos.x,a.pos.y+(a.h.b.position.y+5.1*(a.h.tall||1))*a.ech+b,a.pos.z);ES.cour.rotation.y=t*1.8}
     if($('#nuit').classList.contains('on')){const x=Math.sin(t*2.7)*5.2,y=4+Math.sin(t*1.9)*2;pv.set(x,y,0).project(cam);$('#nuit').style.setProperty('--x',(pv.x+1)*50+'%');$('#nuit').style.setProperty('--y',(1-pv.y)*50+'%')}}
   const f=Math.max(1,1.62/cam.aspect);vise.set(...vue.l);if(vue===VUES.gagnant){vise.y=ES.sommet(0)+3.1;but.set(0,vise.y+1.4,20)}else but.set(...vue.p).sub(vise).multiplyScalar(f).add(vise);const e=Math.min(1,dt*(mode==='podium'?2.6:4));oeil.lerp(but,e);mire.lerp(vise,e);cam.position.set(oeil.x+Math.sin(t*.4)*.25,oeil.y,oeil.z);cam.lookAt(mire);
-  if(host.anim==='talk'&&now>parole)host.anim=phase('podium')?'bravo':'idle';if(S.phase==='lobby'&&now>parole+9000)say(dire('attente'),Math.random()<.4);
+  if(now>parole)host.anim=phase('podium')?'bravo':'idle';if(S.phase==='lobby'&&now>parole+9000)say(dire('attente'),Math.random()<.4);
   if(host.root.visible)animate(host,t,dt);const b=$('#bubble');if(!b.hidden){if(!host.root.visible)b.hidden=true;else{const sous=phase('question','resultat','defi','defiresultat','defiintro','podium'),salon=$('#salon'),bord=(salon.hidden?0:salon.offsetLeft+salon.offsetWidth)+10,w=b.offsetWidth;b.classList.toggle('sous',sous);
     ecran(b,host.root.position.x-.1,sous?-.35:6.3,host.root.position.z,bord+w/2);const max=tv.clientWidth-w/2-10;if(parseFloat(b.style.left)>max)b.style.left=max+'px';const x=(pv.x+1)/2*tv.clientWidth-(parseFloat(b.style.left)-w/2);b.style.setProperty('--q',Math.max(24,Math.min(w-40,x-8))+'px')}}
   P.emblem.rotation.z=Math.sin(t*.5)*.05;
