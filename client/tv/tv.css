@@ -61,3 +61,17 @@ button:focus-visible{outline:4px solid #fff}#outils.calme:not(:focus-within){opa
 .etiq.turbo{background:linear-gradient(#ffd23c,#ff7a1f);color:var(--ink)}.etiq.pouv{background:var(--rose);color:#fff;font-size:3.4cqh}.etiq.vote{outline:.6cqh solid var(--sun)}.etiq.nom.vote::after{content:" ✓"}
 .etiq.nom{background:var(--c);color:#fff;font:700 2.7cqh/1.25 "Baloo 2";padding:0 1.3cqh;animation:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#bilan{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;
+  gap:2.5cqh;background:var(--ink);color:var(--butter)}
+#bilan h1{margin:0;font:400 5.2cqh/1.2 "Titan One",system-ui}
+#bilan ol{box-sizing:border-box;width:min(78cqw,110cqh);margin:0;padding:1cqh 3cqh;
+  background:var(--butter);color:var(--ink);border-radius:2cqh;list-style:none}
+#bilan li{display:grid;grid-template-columns:1.8em minmax(0,1fr) auto;align-items:center;
+  gap:2cqh;min-height:9.5cqh;font:700 4.5cqh/1.15 "Baloo 2",system-ui}
+#bilan li+li{border-top:.25cqh solid #2a153830}
+#bilan b{text-align:center}
+#bilan strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+#bilan span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+body:has(#bilan:not([hidden])) #activer{display:none}
