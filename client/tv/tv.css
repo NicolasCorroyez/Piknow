@@ -61,3 +61,14 @@ button:focus-visible{outline:4px solid #fff}#outils.calme:not(:focus-within){opa
 .etiq.turbo{background:linear-gradient(#ffd23c,#ff7a1f);color:var(--ink)}.etiq.pouv{background:var(--rose);color:#fff;font-size:3.4cqh}.etiq.vote{outline:.6cqh solid var(--sun)}.etiq.nom.vote::after{content:" ✓"}
 .etiq.nom{background:var(--c);color:#fff;font:700 2.7cqh/1.25 "Baloo 2";padding:0 1.3cqh;animation:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#quiz .card h1{font-family:"Baloo 2",system-ui;font-weight:700}
+#stage{transition:filter .55s}
+#tv:has(#quiz:is(.lecture,.question):not([hidden])) #stage{filter:saturate(.62) brightness(.83)}
+#tv:has(#quiz.resultat:not([hidden])) #stage::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at 50% 52%,#fff5a978,#ffd84a28 48%,transparent 73%);
+  animation:halo-reponse .95s ease-out;
+}
+@keyframes halo-reponse{25%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#stage{transition:none}#stage::after{animation:none!important}}
